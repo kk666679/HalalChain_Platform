@@ -45,20 +45,24 @@
     [Parameter]
     public string? CurrentPath { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
         try
         {
-            // If breadcrumbs not provided, build them from current path
-            if ((Breadcrumbs?.Count ?? 0) == 0 && !string.IsNullOrEmpty(CurrentPath))
+            // Build breadcrumbs from the current path only when none were supplied.
+            if ((Breadcrumbs?.Count ?? 0) == 0)
             {
-                Breadcrumbs = await NavigationService.GetBreadcrumbsAsync(
-                    TenantContext, 
-                    CurrentPath);
+                var path = CurrentPath ?? new Uri(Navigation.Uri).AbsolutePath;
+                if (!string.IsNullOrEmpty(path))
+                {
+                    Breadcrumbs = await NavigationService.GetBreadcrumbsAsync(
+                        TenantContext,
+                        path);
 
-                Logger.LogInformation(
-                    "Breadcrumbs built for path {Path}: {BreadcrumbCount} items",
-                    CurrentPath, Breadcrumbs.Count);
+                    Logger.LogDebug(
+                        "Breadcrumbs built for path {Path}: {BreadcrumbCount} items",
+                        path, Breadcrumbs.Count);
+                }
             }
         }
         catch (Exception ex)

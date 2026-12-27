@@ -1,26 +1,30 @@
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 @inject IThemeService Theme
+@inject NavigationManager Nav
 @implements IDisposable
 
 <div class="vendor-shell">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="vendor-header">
         <a href="/vendor" class="vendor-brand">
             <span class="vendor-brand-mark">◈</span>
             <span class="vendor-brand-name">HalalChain</span>
             <span class="vendor-brand-sub">Vendor Portal</span>
         </a>
-        <nav class="vendor-topnav">
-            <a href="/vendor">Dashboard</a>
-            <a href="/vendor/products">Products</a>
-            <a href="/vendors">Storefront</a>
+        <nav class="vendor-topnav" aria-label="Vendor navigation">
+            <NavLink class="nav-link" href="/vendor" Match="NavLinkMatch.All">Dashboard</NavLink>
+            <NavLink class="nav-link" href="/vendor/products">Products</NavLink>
+            <NavLink class="nav-link" href="/vendor/orders">Orders</NavLink>
+            <NavLink class="nav-link" href="/vendor/analytics">Analytics</NavLink>
         </nav>
-        <div class="vendor-actions">
-            <button class="theme-toggle" @onclick="Theme.ToggleAsync" aria-label="Toggle theme">
-                @if (Theme.CurrentTheme == "dark") { <span>☀</span> } else { <span>☾</span> }
+        <div class="vendor-actions row gap-2">
+            <a class="btn btn-ghost btn-sm" href="/">Storefront</a>
+            <button class="icon-btn" @onclick="Theme.ToggleAsync" aria-label="Switch to @(Theme.CurrentTheme == "dark" ? "light" : "dark") theme" aria-pressed="@(Theme.CurrentTheme == "dark")">
+                <span>@(Theme.CurrentTheme == "dark" ? "☀" : "☾")</span>
             </button>
         </div>
     </header>
-    <main class="vendor-main">
+    <main class="vendor-main" id="main-content" tabindex="-1">
         @Body
     </main>
 </div>

@@ -1,24 +1,25 @@
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 @inject IThemeService Theme
 @implements IDisposable
 
 <div class="auth-shell">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="auth-header">
         <a href="/" class="auth-brand">
             <span class="auth-brand-mark">◈</span>
             <span class="auth-brand-name">HalalChain</span>
         </a>
-        <button class="theme-toggle" @onclick="Theme.ToggleAsync" aria-label="Toggle theme">
-            @if (Theme.CurrentTheme == "dark") { <span>☀</span> } else { <span>☾</span> }
+        <button class="icon-btn" @onclick="Theme.ToggleAsync" aria-label="Switch to @(Theme.CurrentTheme == "dark" ? "light" : "dark") theme" aria-pressed="@(Theme.CurrentTheme == "dark")">
+            <span>@(Theme.CurrentTheme == "dark" ? "☀" : "☾")</span>
         </button>
     </header>
-    <main class="auth-main">
+    <main class="auth-main" id="main-content" tabindex="-1">
         <div class="auth-card">
             @Body
         </div>
     </main>
     <footer class="auth-footer">
-        <span>© @DateTime.UtcNow.Year HalalChain — Premium Halal Marketplace</span>
+        <span>© @DateTime.UtcNow.Year HalalChain. Trusted halal commerce.</span>
     </footer>
 </div>
 

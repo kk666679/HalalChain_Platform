@@ -228,8 +228,10 @@
 
         await Task.WhenAll(vendorsTask, productsTask);
 
-        var vendors = vendorsTask.Result.IsSuccess ? vendorsTask.Result.Data ?? [] : [];
-        var products = productsTask.Result.IsSuccess ? productsTask.Result.Data ?? [] : [];
+        var vendorResult = await vendorsTask;
+        var productResult = await productsTask;
+        var vendors = vendorResult.IsSuccess ? vendorResult.Data ?? [] : [];
+        var products = productResult.IsSuccess ? productResult.Data ?? [] : [];
 
         AuditedVendorCount = vendors.Length;
 
@@ -281,11 +283,11 @@
 
     private void HandleUploadEvidenceAsync() => Nav.NavigateTo("/vendor/products");
 
-    private void HandleGenerateReportAsync() => Nav.NavigateTo("/verify");
+    private void HandleGenerateReportAsync() => Nav.NavigateTo("/verifications");
 
-    private void HandleScheduleAuditAsync() => Nav.NavigateTo("/verify");
+    private void HandleScheduleAuditAsync() => Nav.NavigateTo("/verifications");
 
-    private void HandleReviewComplianceAsync() => Nav.NavigateTo("/verify");
+    private void HandleReviewComplianceAsync() => Nav.NavigateTo("/verifications");
 
-    private void HandleExportDataAsync() => Nav.NavigateTo("/verify");
+    private void HandleExportDataAsync() => Nav.NavigateTo("/verifications");
 }

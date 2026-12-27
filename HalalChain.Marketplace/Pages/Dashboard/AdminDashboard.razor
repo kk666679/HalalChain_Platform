@@ -135,10 +135,10 @@
 
         await Task.WhenAll(vendorsTask, productsTask, ordersTask, categoriesTask);
 
-        var vendorRows = ProjectVendors(vendorsTask.Result);
-        var productRows = ProjectProducts(productsTask.Result);
-        var orderRows = ordersTask.Result;
-        var categoryRows = categoriesTask.Result;
+        var vendorRows = ProjectVendors(await vendorsTask);
+        var productRows = ProjectProducts(await productsTask);
+        var orderRows = await ordersTask;
+        var categoryRows = await categoriesTask;
 
         Vendors = vendorRows;
         Products = productRows;
@@ -240,7 +240,7 @@
 
     private void HandleOnboardVendorAsync() => Nav.NavigateTo("/vendors");
 
-    private void HandleAuditLogsAsync() => Nav.NavigateTo("/verify");
+    private void HandleAuditLogsAsync() => Nav.NavigateTo("/verifications");
 
     private void HandleComplianceReportAsync()
         => Logger.LogInformation("Compliance report generation requested");

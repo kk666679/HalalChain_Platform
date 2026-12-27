@@ -1,112 +1,48 @@
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 @inject IJSRuntime JS
+@inject NavigationManager Nav
 
-<!--
-    ============================================================================
-    ADMIN LAYOUT — Enhanced 2026
-    
-    Provides the main shell for all admin pages:
-    - Dark-first topbar with logo, search, quick actions
-    - Responsive sidebar with navigation
-    - Main content area with @Body
-    - Integrated theme system using hcTheme.js
-    - Keyboard shortcut support (Ctrl+K for search)
-    - WCAG 2.2 AA accessibility
-    ============================================================================
--->
-
-<div class="admin-shell" data-theme="dark">
-    <!-- Topbar: Logo, Search, Actions -->
+<div class="admin-shell" data-theme="@_theme">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="admin-topbar" role="banner">
         <div class="admin-topbar__left">
-            <button class="btn-sidebar-toggle" @onclick="ToggleSidebar" aria-label="Toggle navigation" aria-expanded="@_sidebarOpen">
-                ☰
-            </button>
-            <a href="/admin" class="admin-brand" title="Back to admin home">
+            <button class="btn-ghost icon-btn" @onclick="ToggleSidebar" aria-label="Toggle navigation" aria-expanded="@_sidebarOpen" aria-controls="admin-sidebar">☰</button>
+            <a href="/admin" class="admin-brand" title="Admin dashboard">
                 <span class="admin-brand-mark">◈</span>
                 <span class="admin-brand-text">
                     <span class="admin-brand-name">HalalChain</span>
-                    <span class="admin-brand-sub">Admin</span>
+                    <span class="admin-brand-sub">Admin Console</span>
                 </span>
             </a>
         </div>
-
         <div class="admin-topbar__center">
-            <div class="cmd-search" role="search">
-                🔍
-                <input type="search"
-                       placeholder="Search… (Ctrl+K)"
-                       @onkeydown="HandleSearchKeyDown"
-                       aria-label="Search admin" />
-                <kbd>⌘K</kbd>
-            </div>
+            <form class="cmd-search" role="search" @onsubmit="HandleSearch" @onsubmit:preventDefault>
+                <span aria-hidden="true">⌕</span>
+                <input type="search" placeholder="Search vendors, products, certificates…" @bind="_searchQuery" @bind:event="oninput" aria-label="Search admin" />
+                <kbd>Ctrl K</kbd>
+            </form>
         </div>
-
         <div class="admin-topbar__right">
-            <a href="/vendor" class="btn-ghost" title="Vendor Portal">
-                🏢 <span class="hide-sm">Vendor</span>
-            </a>
-            <a href="/" class="btn-ghost" title="Back to Storefront">
-                🛍 <span class="hide-sm">Store</span>
-            </a>
-            <button class="btn-ghost" @onclick="ToggleTheme" aria-label="Toggle theme" title="Toggle dark/light mode">
-                <span id="theme-icon">🌙</span>
+            <a href="/vendor" class="btn btn-ghost btn-sm" title="Vendor portal">Vendor</a>
+            <a href="/" class="btn btn-ghost btn-sm" title="Storefront">Store</a>
+            <button class="btn-ghost icon-btn" @onclick="ToggleTheme" aria-label="Switch to @(_theme == "dark" ? "light" : "dark") theme" aria-pressed="@(_theme == "dark")">
+                <span>@(_theme == "dark" ? "☀" : "☾")</span>
             </button>
         </div>
     </header>
 
     <div class="admin-body">
-        <!-- Sidebar Navigation -->
-        <nav class="admin-sidebar @(_sidebarOpen ? "" : "collapsed")" aria-label="Admin navigation">
+        <nav id="admin-sidebar" class="admin-sidebar @(_sidebarOpen ? "" : "collapsed")" aria-label="Admin navigation">
             <ul class="nav-list">
-                <li>
-                    <a href="/admin" class="nav-link" title="Dashboard">
-                        <span class="nav-icon">📊</span>
-                        <span class="nav-label">Dashboard</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/vendors" class="nav-link" title="Vendor Management">
-                        <span class="nav-icon">🏢</span>
-                        <span class="nav-label">Vendors</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/products" class="nav-link" title="Product Catalog">
-                        <span class="nav-icon">📦</span>
-                        <span class="nav-label">Products</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/certificates" class="nav-link" title="Certificate Management">
-                        <span class="nav-icon">🏆</span>
-                        <span class="nav-label">Certificates</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/agents" class="nav-link" title="Agent Workflows">
-                        <span class="nav-icon">🤖</span>
-                        <span class="nav-label">Agents</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="/admin/audit" class="nav-link" title="Audit Log">
-                        <span class="nav-icon">📋</span>
-                        <span class="nav-label">Audit</span>
-                    </a>
-                </li>
+                <li><NavLink class="nav-link" href="/admin" Match="NavLinkMatch.All"><span aria-hidden="true">▣</span><span class="nav-label">Dashboard</span></NavLink></li>
+                <li><NavLink class="nav-link" href="/vendors"><span aria-hidden="true">🏢</span><span class="nav-label">Vendors</span></NavLink></li>
+                <li><NavLink class="nav-link" href="/browse"><span aria-hidden="true">📦</span><span class="nav-label">Catalog</span></NavLink></li>
+                <li><NavLink class="nav-link" href="/verifications"><span aria-hidden="true">✓</span><span class="nav-label">Verifications</span></NavLink></li>
                 <li class="nav-divider" role="separator"></li>
-                <li>
-                    <a href="/admin/settings" class="nav-link" title="Settings">
-                        <span class="nav-icon">⚙️</span>
-                        <span class="nav-label">Settings</span>
-                    </a>
-                </li>
+                <li><NavLink class="nav-link" href="/account"><span aria-hidden="true">⚙</span><span class="nav-label">Account</span></NavLink></li>
             </ul>
         </nav>
-
-        <!-- Main Content -->
-        <main class="admin-main" role="main" tabindex="-1">
+        <main class="admin-main" id="main-content" role="main" tabindex="-1">
             @Body
         </main>
     </div>
@@ -114,48 +50,33 @@
 
 @code {
     private bool _sidebarOpen = true;
+    private string _theme = "light";
+    private string _searchQuery = string.Empty;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            // Initialize theme system
-            await JS.InvokeVoidAsync("hcTheme.onThemeChange", (object)new Action<string>(OnThemeChanged));
-            await UpdateThemeIcon();
+            try
+            {
+                var stored = await JS.InvokeAsync<string?>("localStorage.getItem", "hc-theme");
+                if (!string.IsNullOrWhiteSpace(stored)) { _theme = stored; StateHasChanged(); }
+            }
+            catch { }
         }
-        await base.OnAfterRenderAsync(firstRender);
     }
 
-    private void ToggleSidebar()
-    {
-        _sidebarOpen = !_sidebarOpen;
-    }
+    private void ToggleSidebar() => _sidebarOpen = !_sidebarOpen;
 
     private async Task ToggleTheme()
     {
-        await JS.InvokeVoidAsync("hcTheme.toggle");
-        await UpdateThemeIcon();
+        _theme = _theme == "dark" ? "light" : "dark";
+        try { await JS.InvokeVoidAsync("hcTheme.set", _theme); } catch { }
     }
 
-    private async Task UpdateThemeIcon()
+    private void HandleSearch()
     {
-        var currentTheme = await JS.InvokeAsync<string>("hcTheme.current");
-        var icon = currentTheme == "dark" ? "☀️" : "🌙";
-        await JS.InvokeVoidAsync("eval", $"document.getElementById('theme-icon').textContent = '{icon}'");
-    }
-
-    private void OnThemeChanged(string theme)
-    {
-        // Trigger re-render if needed
-        InvokeAsync(StateHasChanged);
-    }
-
-    private async Task HandleSearchKeyDown(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter")
-        {
-            // Search would be handled by the page-level component
-            // This is just to prevent form submission
-        }
+        if (!string.IsNullOrWhiteSpace(_searchQuery))
+            Nav.NavigateTo($"/browse?search={Uri.EscapeDataString(_searchQuery.Trim())}");
     }
 }

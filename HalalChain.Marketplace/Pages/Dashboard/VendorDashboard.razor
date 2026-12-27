@@ -222,8 +222,8 @@
         await Task.WhenAll(ordersTask, productsTask);
 
         VendorName = vendorName;
-        RecentOrders = ProjectOrders(ordersTask.Result);
-        Products = ProjectInventory(productsTask.Result);
+        RecentOrders = ProjectOrders(await ordersTask);
+        Products = ProjectInventory(await productsTask);
     }
 
     private static IReadOnlyList<VendorOrderRow> ProjectOrders(ApiResult<OrderDto[]> result)

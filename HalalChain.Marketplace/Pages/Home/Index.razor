@@ -154,11 +154,11 @@
 
         await Task.WhenAll(departmentsTask, featuredTask, verifiedTask, freshTask, vendorsTask);
 
-        var departments = departmentsTask.Result;
-        var featured = featuredTask.Result;
-        var verified = verifiedTask.Result;
-        var fresh = freshTask.Result;
-        var vendors = vendorsTask.Result;
+        var departments = await departmentsTask;
+        var featured = await featuredTask;
+        var verified = await verifiedTask;
+        var fresh = await freshTask;
+        var vendors = await vendorsTask;
 
         Model = new HomeViewModel(
             Departments: departments.IsSuccess ? departments.Data ?? [] : [],

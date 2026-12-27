@@ -1,5 +1,5 @@
-@* Halal verification detail page with evidence and compliance metrics *@
-@page "/verify/{id:guid}"
+﻿@* Halal verification detail page with evidence and compliance metrics *@
+@page "/verifications/{Id:guid}"
 @using HalalChain.Marketplace.Models.ViewModels
 @using HalalChain.Marketplace.Repositories
 @inject IHalalVerificationRepository VerificationRepo
@@ -24,7 +24,7 @@ else if (_verification == null)
             <p style="text-align:center; font-size:var(--text-4xl); margin:0;">❌</p>
             <h3 style="text-align:center; margin:var(--space-2) 0 0;">Verification not found</h3>
             <p class="muted" style="text-align:center;">The verification record you're looking for doesn't exist.</p>
-            <a class="btn btn-primary" href="/verify" style="display:block; margin-top:var(--space-3); text-align:center;">Back to verifications</a>
+            <a class="btn btn-primary" href="/verifications" style="display:block; margin-top:var(--space-3); text-align:center;">Back to verifications</a>
         </div>
     </section>
 }
@@ -32,7 +32,7 @@ else
 {
     <section class="container section-sm">
         <nav class="breadcrumbs" style="margin-bottom: var(--space-4);">
-            <a href="/verify">Verifications</a>
+            <a href="/verifications">Verifications</a>
             <span aria-hidden="true">/</span>
             <span>@_verification.ProductName</span>
         </nav>
@@ -197,7 +197,7 @@ else
 
         <div class="row gap-2">
             <a href="/products/@_verification.ProductId" class="btn btn-primary">View product</a>
-            <a href="/verify" class="btn btn-secondary">Back to list</a>
+            <a href="/verifications" class="btn btn-secondary">Back to list</a>
         </div>
     </section>
 }
@@ -274,3 +274,4 @@ else
         _ => "var(--color-danger)"
     };
 }
+

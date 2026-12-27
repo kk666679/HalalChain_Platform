@@ -1,2 +1,31 @@
-@inherits LayoutComponentBase
-@Body
+﻿@inherits LayoutComponentBase
+@inject IThemeService Theme
+@inject CartState Cart
+@implements IDisposable
+
+<div class="app-shell">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <SiteNav />
+    <main class="app-main" id="main-content" tabindex="-1">
+        @Body
+    </main>
+    <Footer />
+    <BottomNav />
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Cart.OnChange += OnCartChanged;
+        Theme.OnThemeChanged += OnThemeChanged;
+    }
+
+    private void OnCartChanged() => InvokeAsync(StateHasChanged);
+    private void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Cart.OnChange -= OnCartChanged;
+        Theme.OnThemeChanged -= OnThemeChanged;
+    }
+}

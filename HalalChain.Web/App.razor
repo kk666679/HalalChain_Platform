@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Components.Authorization
 @using Radzen
 @using Radzen.Blazor
 @using HalalChain.Layouts
@@ -9,7 +10,8 @@
 <LocalizerBootstrap />
 <ErrorBoundary>
     <ChildContent>
-        <Router AppAssembly="typeof(App).Assembly">
+        <CascadingAuthenticationState>
+    <Router AppAssembly="typeof(App).Assembly">
             <Found Context="routeData">
                 <RouteView RouteData="routeData" DefaultLayout="@(ResolveLayout(routeData))" />
             </Found>
@@ -23,6 +25,7 @@
                 </LayoutView>
             </NotFound>
         </Router>
+</CascadingAuthenticationState>
     </ChildContent>
     <ErrorContent Context="exception">
         <LayoutView Layout="typeof(StorefrontLayout)">

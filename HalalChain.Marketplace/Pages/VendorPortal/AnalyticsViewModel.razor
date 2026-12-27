@@ -1,5 +1,6 @@
 @* Vendor analytics page with performance metrics *@
 @page "/vendor/analytics"
+@attribute [Authorize(Roles = "Vendor")]
 @using HalalChain.Marketplace.Models.ViewModels
 @using HalalChain.Marketplace.Repositories
 @using System.Linq

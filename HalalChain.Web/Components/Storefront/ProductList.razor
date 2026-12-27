@@ -1,30 +1,63 @@
 @using HalalChain.Platform.Contracts.Catalog.Dto
-@inject IProductService Products
+@inject AppState State
+@implements IDisposable
 
-<RadzenRow Gap="1rem">
-    @if (_items is null)
-    {
-        <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
-    }
-    else
-    {
-        @foreach (var p in _items)
+@if (State.IsLoading && !State.Products.Any())
+{
+    <RadzenRow Gap="1rem">
+        @for (var i = 0; i < 4; i++)
         {
             <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                <RadzenCard class="rz-shadow-0 product-skeleton-card" aria-hidden="true">
+                    <div class="skeleton" style="height:180px;border-radius:var(--radius-lg)"></div>
+                    <div class="skeleton" style="height:1rem;margin-top:1rem;width:70%"></div>
+                    <div class="skeleton" style="height:0.875rem;margin-top:0.5rem;width:45%"></div>
+                    <div class="skeleton" style="height:2rem;margin-top:1rem;width:50%"></div>
+                </RadzenCard>
+            </RadzenColumn>
+        }
+    </RadzenRow>
+}
+else if (!FeaturedProducts.Any())
+{
+    <RadzenCard class="rz-shadow-0 empty-state-card">
+        <RadzenStack AlignItems="AlignItems.Center" Gap="0.75rem" Style="padding:2rem 1rem;text-align:center;">
+            <RadzenIcon Icon="inventory_2" Style="font-size:2rem;color:var(--rz-text-tertiary-color)" />
+            <RadzenText TextStyle="TextStyle.H6" Style="margin:0">No products available yet</RadzenText>
+            <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary" Style="margin:0">Products from verified vendors will appear here.</RadzenText>
+        </RadzenStack>
+    </RadzenCard>
+}
+else
+{
+    <RadzenRow Gap="1rem">
+        @foreach (var p in FeaturedProducts)
+        {
+            <RadzenColumn Size="12" SizeSM="6" SizeLG="3">
                 <ProductCard Product="p" />
             </RadzenColumn>
         }
-    }
-</RadzenRow>
+    </RadzenRow>
+}
 
 @code {
-    private IEnumerable<ProductDto>? _items;
+    [Parameter] public int Count { get; set; } = 8;
+    [Parameter] public bool VerifiedOnly { get; set; }
 
-    protected override void OnInitialized()
+    private IEnumerable<ProductDto> FeaturedProducts => State.Products
+        .Where(p => !VerifiedOnly || string.Equals(p.HalalStatus?.Status, "Verified", StringComparison.OrdinalIgnoreCase))
+        .Take(Count);
+
+    protected override async Task OnInitializedAsync()
     {
-        _items = new List<ProductDto>
+        State.OnChange += HandleStateChanged;
+        if (!State.Products.Any())
         {
-            new(Guid.NewGuid(), "Sample Halal Product", "sample", "Premium halal-certified product.", "Spices", "Saffron Foods", "Malaysia", 12.99m, "USD", 50, default!, DateTimeOffset.UtcNow)
-        };
+            await State.LoadProductsAsync();
+        }
     }
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChange -= HandleStateChanged;
 }

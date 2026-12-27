@@ -1,0 +1,29 @@
+@inherits ErrorBoundaryBase
+@inject ILogger<MarketplaceErrorBoundary> Logger
+
+@if (CurrentException is null)
+{
+    @ChildContent
+}
+else
+{
+    <section class="container section-sm" role="alert" aria-labelledby="marketplace-error-title">
+        <div class="panel card-pad">
+            <p class="eyebrow">Something went wrong</p>
+            <h1 id="marketplace-error-title">This page could not be displayed</h1>
+            <p class="muted">The rest of the marketplace is still available. Try the page again or return home.</p>
+            <div class="row gap-2">
+                <button class="btn btn-secondary" type="button" @onclick="Recover">Try again</button>
+                <a class="btn btn-primary" href="/">Go to marketplace home</a>
+            </div>
+        </div>
+    </section>
+}
+
+@code {
+    protected override Task OnErrorAsync(Exception exception)
+    {
+        Logger.LogError(exception, "Unhandled exception while rendering a marketplace component");
+        return Task.CompletedTask;
+    }
+}

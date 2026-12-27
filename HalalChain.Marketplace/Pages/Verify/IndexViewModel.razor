@@ -1,5 +1,5 @@
-@* Halal verification details page *@
-@page "/verify"
+﻿@* Halal verification details page *@
+@page "/verifications"
 @using HalalChain.Marketplace.Models.ViewModels
 @using HalalChain.Marketplace.Repositories
 @inject IHalalVerificationRepository VerificationRepo
@@ -90,7 +90,7 @@
                     <a href="/products/@verification.ProductId" class="btn btn-secondary btn-sm" style="margin-top: var(--space-2);">
                         View product →
                     </a>
-                    <a href="/verify/@verification.Id" class="btn btn-secondary btn-sm" style="margin-top: var(--space-2); margin-left: var(--space-2);">
+                    <a href="/verifications/@verification.Id" class="btn btn-secondary btn-sm" style="margin-top: var(--space-2); margin-left: var(--space-2);">
                         View details →
                     </a>
                 </div>
@@ -164,3 +164,4 @@
         }
     }
 }
+

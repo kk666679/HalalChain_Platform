@@ -1,30 +1,35 @@
-<footer class="site-footer">
+﻿<footer class="site-footer" role="contentinfo">
     <div class="container footer-inner">
         <div class="footer-col">
-            <a class="brand" href="/">
-                <span class="brand-mark">◈</span>
+            <a class="brand" href="/" aria-label="HalalChain home">
+                <span class="brand-mark" aria-hidden="true">◈</span>
                 <span class="brand-name">HalalChain</span>
             </a>
-            <p class="small muted">Discover with confidence. Buy with trust.</p>
+            <p class="small muted" style="margin-top:8px; max-width:28ch;">Discover with confidence. Buy with trust.</p>
+            <p class="small muted" style="margin-top:16px;">Halal verification is evidence-led. Compliance decisions remain deterministic.</p>
         </div>
         <div class="footer-col">
             <h5>Shop</h5>
             <a href="/browse">All products</a>
             <a href="/browse?status=1">Verified halal</a>
             <a href="/vendors">Vendors</a>
+            <a href="/cart">Cart</a>
         </div>
         <div class="footer-col">
-            <h5>Trust</h5>
+            <h5>Trust &amp; help</h5>
             <a href="/verify">Verify a product</a>
             <a href="/account/wishlist">Wishlist</a>
+            <a href="/orders">Orders</a>
         </div>
         <div class="footer-col">
             <h5>Account</h5>
             <a href="/account/login">Sign in</a>
             <a href="/account/register">Create account</a>
+            <a href="/account">My account</a>
         </div>
     </div>
-    <div class="container footer-bottom">
-        <span class="small muted">© @DateTime.UtcNow.Year HalalChain — Premium Halal Marketplace</span>
+    <div class="container footer-bottom between wrap">
+        <span class="small muted">© @DateTime.UtcNow.Year HalalChain</span>
+        <span class="small muted">Premium halal marketplace</span>
     </div>
 </footer>

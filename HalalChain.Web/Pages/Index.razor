@@ -1,21 +1,115 @@
 @page "/"
-@inject IProductService Products
+@inject AppState State
+@inject NavigationManager Nav
+@implements IDisposable
 
 <PageTitle>HalalChain — Trusted Halal Marketplace</PageTitle>
 
-<section class="hero">
-    <div class="container">
-        <h1>Halal-Certified. Verified. Trusted.</h1>
-        <p>Discover thousands of halal products from verified vendors worldwide.</p>
-        <RadzenButton Text="Shop Now" Icon="storefront" ButtonStyle="ButtonStyle.Primary" Click="@(() => Nav.NavigateTo("/products"))" />
+<section class="hc-hero">
+    <div class="container hc-hero__inner">
+        <div class="hc-hero__copy">
+            <p class="eyebrow">Ethical · Halal · Verified</p>
+            <h1 class="hc-hero__title">Trusted halal commerce, built for confidence.</h1>
+            <p class="hc-hero__lead">
+                Discover products from verified vendors with transparent halal status, modern shopping flows, and evidence-led verification.
+            </p>
+            <div class="hc-hero__actions">
+                <RadzenButton Text="Shop products" Icon="storefront" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Large"
+                              Click="@(() => Nav.NavigateTo("/products"))" />
+                <RadzenLink Path="/products?halalStatus=Verified" class="rz-button rz-button-lg rz-variant-outlined rz-secondary">
+                    <span class="rz-button-box"><RadzenIcon Icon="verified_user" /><span class="rz-button-text">Browse verified only</span></span>
+                </RadzenLink>
+            </div>
+            <div class="hc-hero__stats" aria-label="Marketplace highlights">
+                <div class="hc-hero__stat"><strong>@VerifiedCount</strong><span>Verified products</span></div>
+                <div class="hc-hero__stat"><strong>@VendorCount</strong><span>Vendors</span></div>
+                <div class="hc-hero__stat"><strong>@CategoryCount</strong><span>Categories</span></div>
+            </div>
+        </div>
+        <div class="hc-hero__panel" aria-hidden="true">
+            <RadzenCard class="rz-shadow-4 hc-hero__panel-card">
+                <RadzenStack Gap="1rem">
+                    <div class="hc-hero__panel-badge"><RadzenIcon Icon="shield" /> Verification-first marketplace</div>
+                    <RadzenText TextStyle="TextStyle.H5" Style="margin:0;">Every listing is designed for trust.</RadzenText>
+                    <RadzenStack Gap="0.75rem">
+                        <div class="hc-trust-row"><RadzenIcon Icon="task_alt" /><span>Clear halal status visibility</span></div>
+                        <div class="hc-trust-row"><RadzenIcon Icon="inventory_2" /><span>Vendor and product provenance context</span></div>
+                        <div class="hc-trust-row"><RadzenIcon Icon="lock" /><span>Secure, account-aware checkout flow</span></div>
+                    </RadzenStack>
+                </RadzenStack>
+            </RadzenCard>
+        </div>
     </div>
 </section>
 
-<section class="container" style="padding:2rem 0">
-    <h2>Featured Products</h2>
-    <ProductList />
+<section class="container section-block" aria-labelledby="trust-heading">
+    <div class="section-heading">
+        <p class="eyebrow">Why HalalChain</p>
+        <h2 id="trust-heading">Built on verification, not guesswork.</h2>
+    </div>
+    <RadzenRow Gap="1rem">
+        <RadzenColumn Size="12" SizeMD="4">
+            <RadzenCard class="rz-shadow-0 feature-card">
+                <RadzenIcon Icon="verified" class="feature-card__icon" />
+                <RadzenText TextStyle="TextStyle.H6" Style="margin:0;">Halal verification</RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary">Products surface verification status clearly so shoppers can decide with confidence.</RadzenText>
+            </RadzenCard>
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="4">
+            <RadzenCard class="rz-shadow-0 feature-card">
+                <RadzenIcon Icon="storefront" class="feature-card__icon" />
+                <RadzenText TextStyle="TextStyle.H6" Style="margin:0;">Trusted vendors</RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary">Vendor identity and catalog context stay visible across browsing and checkout.</RadzenText>
+            </RadzenCard>
+        </RadzenColumn>
+        <RadzenColumn Size="12" SizeMD="4">
+            <RadzenCard class="rz-shadow-0 feature-card">
+                <RadzenIcon Icon="bolt" class="feature-card__icon" />
+                <RadzenText TextStyle="TextStyle.H6" Style="margin:0;">Modern experience</RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary">Fast, responsive, and accessible shopping across desktop and mobile devices.</RadzenText>
+            </RadzenCard>
+        </RadzenColumn>
+    </RadzenRow>
+</section>
+
+<section class="container section-block" aria-labelledby="featured-heading">
+    <div class="section-heading section-heading--row">
+        <div>
+            <p class="eyebrow">Featured</p>
+            <h2 id="featured-heading">Products from the marketplace</h2>
+        </div>
+        <RadzenLink Path="/products" Text="View all products" />
+    </div>
+    <ProductList Count="8" />
+</section>
+
+<section class="container section-block" aria-labelledby="cta-heading">
+    <RadzenCard class="rz-shadow-0 hc-cta-card">
+        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" AlignItems="AlignItems.Center" Gap="1rem" Wrap="FlexWrap.Wrap">
+            <RadzenStack Gap="0.25rem">
+                <RadzenText TextStyle="TextStyle.Overline" class="rz-color-secondary" Style="margin:0;">For vendors</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" Style="margin:0;" id="cta-heading">Sell with transparent halal verification.</RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary" Style="margin:0;">Manage products, orders, and certificates from the vendor portal.</RadzenText>
+            </RadzenStack>
+            <RadzenButton Text="Open vendor portal" Icon="store" ButtonStyle="ButtonStyle.Secondary" Click="@(() => Nav.NavigateTo("/vendor"))" />
+        </RadzenStack>
+    </RadzenCard>
 </section>
 
 @code {
-    [Inject] private NavigationManager Nav { get; set; } = default!;
+    private int VerifiedCount => State.Products.Count(p => string.Equals(p.HalalStatus?.Status, "Verified", StringComparison.OrdinalIgnoreCase));
+    private int VendorCount => State.Vendors.Length;
+    private int CategoryCount => State.Categories.Length;
+
+    protected override async Task OnInitializedAsync()
+    {
+        State.OnChange += HandleStateChanged;
+        if (!State.Products.Any()) await State.LoadProductsAsync();
+        if (!State.Categories.Any()) await State.LoadCategoriesAsync();
+        if (!State.Vendors.Any()) await State.LoadVendorsAsync();
+    }
+
+    private void HandleStateChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChange -= HandleStateChanged;
 }

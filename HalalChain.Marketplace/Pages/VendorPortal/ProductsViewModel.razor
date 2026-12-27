@@ -1,5 +1,6 @@
 @* Vendor product management page with repository integration *@
 @page "/vendor/products"
+@attribute [Authorize(Roles = "Vendor")]
 @using HalalChain.Marketplace.Models.ViewModels
 @using HalalChain.Marketplace.Repositories
 @inject IProductRepository ProductRepo
@@ -8,6 +9,7 @@
 @inject ILogger<ProductsViewModel> Logger
 @inject NavigationManager Nav
 @inject INotificationService Toast
+@inject IJSRuntime JS
 
 <PageTitle>Manage Products</PageTitle>
 
@@ -132,7 +134,7 @@ else
                                     <div class="row gap-1" style="justify-content: center; flex-wrap: wrap;">
                                         <a class="btn btn-ghost btn-sm" href="/vendor/products/@product.Id/edit" title="Edit">✎</a>
                                         <a class="btn btn-ghost btn-sm" href="/products/@product.Id" title="View">👁</a>
-                                        <button class="btn btn-ghost btn-sm" @onclick="@(() => DeleteProduct(product.Id))" title="Delete">🗑</button>
+                                        <button class="btn btn-ghost btn-sm" type="button" @onclick="@(() => DeleteProduct(product.Id))" aria-label="Delete @product.Title">🗑</button>
                                     </div>
                                 </td>
                             </tr>
@@ -269,7 +271,18 @@ else
     {
         try
         {
-            // TODO: Implement product deletion via repository
+            var product = await ProductRepo.GetByIdAsync(productId);
+            if (product is null || product.VendorId != VendorId)
+            {
+                Toast.Error("Product not found for this vendor");
+                return;
+            }
+
+            var confirmed = await JS.InvokeAsync<bool>("confirm", $"Delete ‘{product.Title}’? This cannot be undone.");
+            if (!confirmed)
+                return;
+
+            await ProductRepo.DeleteAsync(productId);
             Toast.Success("Product deleted");
             await LoadProducts();
         }

@@ -1,7 +1,7 @@
 @using Radzen.Blazor
 @using HalalChain.Services
 @inject AppState State
-@inject PlatformApiClient Api
+@inject WebApiClient Api
 @implements IDisposable
 
 <div class="product-grid @(ViewMode == "list" ? "product-grid--list" : "") @AdditionalClass">

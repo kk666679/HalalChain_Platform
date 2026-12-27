@@ -1,6 +1,10 @@
 @using HalalChain.Marketplace.Models.Dashboard
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IThemeService Theme
+@inject NotificationState Notifications
 
-<header class="dashboard-header" role="banner" style="height: @(Config?.Height ?? "60px");">
+<header class="dashboard-header" role="banner" style="min-height: @(Config?.Height ?? "60px");">
     <div class="header-container">
         <!-- Logo and Organization Name -->
         <div class="header-brand">
@@ -20,12 +24,13 @@
         <!-- Search Bar -->
         @if (Config?.ShowSearchBar ?? false)
         {
-            <div class="header-search">
+            <div class="header-search" role="search">
                 <input type="search" 
-                       placeholder="Search..." 
+                       placeholder="Search marketplace…" 
                        class="search-input"
-                       @onkeyup="HandleSearchAsync"
-                       aria-label="Search" />
+                       @bind="_searchQuery" @bind:event="oninput"
+                       @onkeydown="HandleSearchAsync"
+                       aria-label="Search marketplace" />
             </div>
         }
 
@@ -56,10 +61,9 @@
         <!-- Theme Toggle -->
         @if (Config?.ShowThemeToggle ?? false)
         {
-            <button class="header-icon-btn theme-toggle" 
+            <button class="header-icon-btn theme-toggle" type="button"
                     @onclick="ToggleThemeAsync"
-                    title="Toggle dark/light mode"
-                    aria-label="Toggle theme">
+                    aria-label="Switch to @(Theme.CurrentTheme == "dark" ? "light" : "dark") theme">
                 <i class="icon-theme" aria-hidden="true"></i>
             </button>
         }
@@ -68,33 +72,56 @@
         @if (Config?.ShowNotifications ?? false)
         {
             <div class="header-notifications">
-                <button class="header-icon-btn notification-btn" 
-                        title="Notifications"
-                        aria-label="Show notifications">
+                <button class="header-icon-btn notification-btn" type="button"
+                        @onclick="ToggleNotifications"
+                        aria-expanded="@_notificationsOpen"
+                        aria-controls="dashboard-notifications"
+                        aria-label="Notifications, @Notifications.Messages.Count messages">
                     <i class="icon-bell" aria-hidden="true"></i>
-                    @if (NotificationCount > 0)
+                    @if (Notifications.Messages.Count > 0)
                     {
-                        <span class="notification-badge">@NotificationCount</span>
+                        <span class="notification-badge">@Notifications.Messages.Count</span>
                     }
                 </button>
+                @if (_notificationsOpen)
+                {
+                    <section class="notification-panel" id="dashboard-notifications" aria-label="Recent notifications">
+                        @if (Notifications.Messages.Count == 0)
+                        {
+                            <p class="muted">You’re all caught up.</p>
+                        }
+                        else
+                        {
+                            @foreach (var message in Notifications.Messages.AsEnumerable().Reverse().Take(5))
+                            {
+                                <article class="notification-item" @key="message.Id">
+                                    <strong>@message.Title</strong>
+                                    <p>@message.Body</p>
+                                    <button class="btn-link" type="button" @onclick="() => Notifications.Dismiss(message.Id)">Dismiss</button>
+                                </article>
+                            }
+                        }
+                    </section>
+                }
             </div>
         }
 
         <!-- User Profile Menu -->
         <div class="header-user-menu">
-            <button class="header-user-btn" 
+            <button class="header-user-btn" type="button"
                     @onclick="ToggleUserMenuAsync"
                     aria-label="User menu"
-                    aria-haspopup="menu">
+                    aria-haspopup="menu"
+                    aria-expanded="@ShowUserMenu"
+                    aria-controls="dashboard-user-menu">
                 <i class="icon-user" aria-hidden="true"></i>
             </button>
             @if (ShowUserMenu)
             {
-                <div class="user-menu-dropdown" role="menu">
-                    <a href="/profile" role="menuitem">Profile</a>
-                    <a href="/settings" role="menuitem">Settings</a>
+                <div class="user-menu-dropdown" id="dashboard-user-menu" role="menu">
+                    <a href="/account" role="menuitem">Account</a>
                     <hr />
-                    <button @onclick="HandleLogoutAsync" role="menuitem">Logout</button>
+                    <button type="button" @onclick="HandleLogoutAsync" role="menuitem">Sign out</button>
                 </div>
             }
         </div>
@@ -111,11 +138,9 @@
     [Parameter]
     public List<HeaderItem>? CustomItems { get; set; } = new();
 
-    [Inject]
-    private NavigationManager? Navigation { get; set; }
-
     private bool ShowUserMenu { get; set; }
-    private int NotificationCount { get; set; }
+    private bool _notificationsOpen;
+    private string _searchQuery = string.Empty;
 
     /// <summary>
     /// Resolves a custom header item's component name to its Type. Kept as a
@@ -128,29 +153,35 @@
 
     protected override void OnInitialized()
     {
-        NotificationCount = 3; // TODO: Load from real notification service
+        Theme.OnThemeChanged += OnThemeChanged;
+        Notifications.OnChange += OnNotificationsChanged;
     }
 
     private Task HandleSearchAsync(KeyboardEventArgs args)
     {
-        // TODO: Implement search functionality
+        if (args.Key == "Enter" && !string.IsNullOrWhiteSpace(_searchQuery))
+            Navigation.NavigateTo($"/browse?search={Uri.EscapeDataString(_searchQuery.Trim())}");
         return Task.CompletedTask;
     }
 
-    private async Task ToggleThemeAsync()
-    {
-        // TODO: Implement theme toggle (call JavaScript module)
-        await Task.CompletedTask;
-    }
+    private Task ToggleThemeAsync() => Theme.ToggleAsync();
 
-    private async Task ToggleUserMenuAsync()
-    {
-        ShowUserMenu = !ShowUserMenu;
-        await Task.CompletedTask;
-    }
+    private void ToggleNotifications() => _notificationsOpen = !_notificationsOpen;
+
+    private void OnThemeChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnNotificationsChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void ToggleUserMenuAsync() => ShowUserMenu = !ShowUserMenu;
 
     private void HandleLogoutAsync()
     {
-        Navigation?.NavigateTo("/logout");
+        Navigation.NavigateTo("/account/logout");
+    }
+
+    public void Dispose()
+    {
+        Theme.OnThemeChanged -= OnThemeChanged;
+        Notifications.OnChange -= OnNotificationsChanged;
     }
 }

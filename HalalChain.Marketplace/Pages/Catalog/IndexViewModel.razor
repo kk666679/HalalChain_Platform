@@ -134,14 +134,16 @@
     private decimal? MaxPrice { get; set; }
     private Guid? SelectedDepartmentId { get; set; }
 
-    private List<(string Text, string Value)> _sortOptions = new()
+    private List<SortOption> _sortOptions = new()
     {
-        ("Newest", "newest"),
-        ("Price ↑", "price-asc"),
-        ("Price ↓", "price-desc"),
-        ("Name", "name"),
-        ("Highest rated", "rated")
+        new("Newest", "newest"),
+        new("Price ↑", "price-asc"),
+        new("Price ↓", "price-desc"),
+        new("Name", "name"),
+        new("Highest rated", "rated")
     };
+
+    private sealed record SortOption(string Text, string Value);
 
     private string PageTitle => !string.IsNullOrEmpty(Search) ? $"Results for \"{Search}\"" : "All products";
 

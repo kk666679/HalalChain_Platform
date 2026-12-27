@@ -1,8 +1,9 @@
 @* Vendor orders management page *@
 @page "/vendor/orders"
+@attribute [Authorize(Roles = "Vendor")]
 @using HalalChain.Marketplace.Models.ViewModels
 @using HalalChain.Marketplace.Repositories
-@inject IOrderRepository OrderRepo
+@inject IVendorOrderRepository OrderRepo
 @inject ICurrentUserAccessor CurrentUser
 @inject IMapper Mapper
 @inject ILogger<OrdersViewModel> Logger
@@ -91,7 +92,7 @@ else
                         {
                             <tr style="border-bottom: 1px solid var(--color-border);">
                                 <td style="padding: var(--space-2);">
-                                    <a href="/vendor/orders/@order.Id" style="font-weight: 600; color: var(--color-link);">@order.OrderNumber</a>
+                                    <span class="order-number">@order.OrderNumber</span>
                                 </td>
                                 <td style="padding: var(--space-2);">
                                     <div class="small">@order.CustomerName</div>
@@ -107,10 +108,13 @@ else
                                 </td>
                                 <td style="text-align: center; padding: var(--space-2);">
                                     <div class="row gap-1" style="justify-content: center;">
-                                        <a class="btn btn-ghost btn-sm" href="/vendor/orders/@order.Id" title="View">👁</a>
                                         @if (order.Status == "Pending" || order.Status == "Processing")
                                         {
-                                            <button class="btn btn-ghost btn-sm" @onclick="@(() => UpdateOrderStatus(order.Id, "Shipped"))" title="Mark as shipped">📦</button>
+                                            <button class="btn btn-ghost btn-sm" type="button" @onclick="@(() => UpdateOrderStatus(order.Id, "Shipped"))" aria-label="Mark order @order.OrderNumber as shipped">📦</button>
+                                        }
+                                        else
+                                        {
+                                            <span class="small muted" aria-label="No available actions">—</span>
                                         }
                                     </div>
                                 </td>
@@ -152,9 +156,10 @@ else
     private bool _isLoading = true;
     private Guid VendorId { get; set; }
 
-    private class OrderViewModel
+    private sealed class OrderViewModel
     {
         public Guid Id { get; set; }
+        public Guid OrderId { get; set; }
         public string OrderNumber { get; set; } = string.Empty;
         public string CustomerName { get; set; } = string.Empty;
         public string CustomerEmail { get; set; } = string.Empty;
@@ -193,8 +198,8 @@ else
 
             // Get orders by status filter or all
             var orders = string.IsNullOrEmpty(_statusFilter)
-                ? await OrderRepo.GetAllAsync(skip, pageSize)
-                : await OrderRepo.GetByStatusAsync(_statusFilter, skip, pageSize);
+                ? await OrderRepo.GetByVendorAsync(VendorId, skip, pageSize)
+                : await OrderRepo.GetByVendorAndStatusAsync(VendorId, _statusFilter, skip, pageSize);
 
             // Apply search filter
             var filtered = orders.AsEnumerable();
@@ -208,18 +213,19 @@ else
             _orders = filtered.Select(o => new OrderViewModel
             {
                 Id = o.Id,
-                OrderNumber = o.Id.ToString(),
-                CustomerName = o.CustomerId.ToString(), // TODO: Get actual customer name from relationship
-                CustomerEmail = string.Empty, // TODO: Get actual customer email
-                ItemCount = o.VendorOrders?.Sum(vo => vo.Items?.Count() ?? 0) ?? 0,
-                TotalAmount = o.Total,
+                OrderId = o.OrderId,
+                OrderNumber = o.OrderId.ToString("N")[..8].ToUpperInvariant(),
+                CustomerName = "Customer",
+                CustomerEmail = "Contact details unavailable",
+                ItemCount = o.Items.Count,
+                TotalAmount = o.Subtotal,
                 Status = o.Status,
                 CreatedAt = o.CreatedAt.UtcDateTime
             }).ToArray();
 
-            // Get total count for pagination
-            var allOrders = await OrderRepo.GetAllAsync();
-            _totalCount = allOrders.Count();
+            _totalCount = await OrderRepo.GetCountByVendorAsync(
+                VendorId,
+                string.IsNullOrEmpty(_statusFilter) ? null : _statusFilter);
             TotalPages = (int)Math.Ceiling(_totalCount / (decimal)pageSize);
         }
         catch (Exception ex)
@@ -260,7 +266,22 @@ else
     {
         try
         {
-            // TODO: Implement order status update via repository
+            var order = await OrderRepo.GetByIdAsync(orderId);
+            if (order is null || order.VendorId != VendorId)
+            {
+                Toast.Error("Order not found for this vendor");
+                return;
+            }
+
+            if (!string.Equals(order.Status, "Pending", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(order.Status, "Processing", StringComparison.OrdinalIgnoreCase))
+            {
+                Toast.Warning("This order can no longer be marked as shipped");
+                return;
+            }
+
+            order.Status = newStatus;
+            await OrderRepo.UpdateAsync(order);
             Toast.Success($"Order marked as {newStatus}");
             await LoadOrders();
         }

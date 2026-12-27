@@ -3,25 +3,66 @@
 @inject WishlistService Wishlist
 @inject AppNotificationService Notify
 
-<RadzenCard class="rz-shadow-1" style="height:100%">
-    <div style="width:100%;height:180px;background:var(--rz-surface-2);display:flex;align-items:center;justify-content:center">
-        <i class="material-icons" style="font-size:48px;color:var(--rz-text-muted)">image</i>
-    </div>
-    <div style="margin-top:.5rem">
-        <h4 style="margin:0">@Product?.Title</h4>
-        <div style="color:var(--rz-text-muted)">@Product?.VendorName</div>
-        <div style="margin:.5rem 0">
-            <strong>@((Product?.Price ?? 0m).ToString("C"))</strong>
+<RadzenCard class="rz-shadow-1 product-card" Style="height:100%;display:flex;flex-direction:column;overflow:hidden;">
+    <a href="@($"/products/{Product?.Slug}")" class="product-card__media" aria-label="@Product?.Title">
+        <div class="product-card__image">
+            <span class="product-card__initials" aria-hidden="true">@Initials</span>
         </div>
-    </div>
-    <RadzenStack Orientation="Orientation.Horizontal" Gap=".5rem">
-        <RadzenButton Icon="shopping_cart" Text="Add" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small" Click="@Add" />
-        <RadzenButton Icon="favorite" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Click="@ToggleWish" />
+        <div class="product-card__badges">
+            @if (IsVerified)
+            {
+                <span class="badge badge-success">Halal Verified</span>
+            }
+            else if (!string.IsNullOrWhiteSpace(Product?.HalalStatus?.Status))
+            {
+                <span class="badge badge-warning">@Product.HalalStatus.Status</span>
+            }
+            @if (Product?.Inventory <= 0)
+            {
+                <span class="badge badge-danger">Out of stock</span>
+            }
+        </div>
+    </a>
+
+    <RadzenStack Gap="0.35rem" Style="padding:0.9rem 0.1rem 0;flex:1;">
+        <RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary" Style="margin:0;text-transform:uppercase;letter-spacing:.04em;">@Product?.VendorName</RadzenText>
+        <a href="@($"/products/{Product?.Slug}")" class="product-card__title">@Product?.Title</a>
+        <RadzenText TextStyle="TextStyle.Caption" class="rz-color-secondary" Style="margin:0;">@Product?.CategoryName · @Product?.Origin</RadzenText>
+        <RadzenText TextStyle="TextStyle.H6" Style="margin:0.35rem 0 0;font-weight:700;">@PriceLabel</RadzenText>
+    </RadzenStack>
+
+    <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" Style="margin-top:0.9rem;">
+        <RadzenButton Icon="shopping_cart"
+                      Text="Add to cart"
+                      ButtonStyle="ButtonStyle.Primary"
+                      Size="ButtonSize.Small"
+                      Disabled="@(Product is null || Product.Inventory <= 0)"
+                      Click="@Add"
+                      Style="flex:1;" />
+        <RadzenButton Icon="@(IsWishlisted ? "favorite" : "favorite_border")"
+                      ButtonStyle="ButtonStyle.Light"
+                      Size="ButtonSize.Small"
+                      title="@(IsWishlisted ? "Remove from wishlist" : "Save to wishlist")"
+                      aria-label="@(IsWishlisted ? "Remove from wishlist" : "Save to wishlist")"
+                      Click="@ToggleWish" />
     </RadzenStack>
 </RadzenCard>
 
 @code {
     [Parameter] public ProductDto? Product { get; set; }
+
+    private bool IsWishlisted => Product is not null && Wishlist.IsInWishlist(Product.Id);
+    private bool IsVerified => string.Equals(Product?.HalalStatus?.Status, "Verified", StringComparison.OrdinalIgnoreCase);
+    private string PriceLabel => $"{Product?.Currency ?? "MYR"} {(Product?.Price ?? 0m).ToString("N2")}";
+    private string Initials
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Product?.Title)) return "HC";
+            var parts = Product.Title.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
+        }
+    }
 
     private void Add()
     {
@@ -33,8 +74,15 @@
     private void ToggleWish()
     {
         if (Product is null) return;
-        if (Wishlist.IsInWishlist(Product.Id)) Wishlist.RemoveFromWishlist(Product.Id);
-        else Wishlist.AddToWishlist(Product.Id, Product.Title, Product.Price, Product.Currency);
-        Notify.Info("Wishlist updated", Product.Title);
+        if (Wishlist.IsInWishlist(Product.Id))
+        {
+            Wishlist.RemoveFromWishlist(Product.Id);
+            Notify.Info("Removed from wishlist", Product.Title);
+        }
+        else
+        {
+            Wishlist.AddToWishlist(Product.Id, Product.Title, Product.Price, Product.Currency);
+            Notify.Info("Saved to wishlist", Product.Title);
+        }
     }
 }

@@ -1,120 +1,158 @@
 @page "/products"
 @layout StorefrontLayout
 @inject AppState State
+@inject NavigationManager Nav
 @implements IDisposable
 
-<section class="container mt-8 mb-8">
-    <div class="flex items-center justify-between mb-6">
+<PageTitle>Products — HalalChain</PageTitle>
+
+<section class="container section-block">
+    <div class="section-heading section-heading--row">
         <div>
-            <h1 class="text-3xl font-bold mb-1">All Products</h1>
+            <p class="eyebrow">Marketplace</p>
+            <h1 class="page-title">All products</h1>
             <p class="text-muted">@State.FilteredProducts.Length products from verified vendors</p>
         </div>
     </div>
 
-    <!-- Filters -->
-    <div class="card mb-6">
-        <div class="card-body" style="padding:var(--space-4)">
-            <div class="flex items-center gap-4" style="flex-wrap:wrap">
-                <!-- Search -->
-                <div style="flex:1;min-width:250px;position:relative">
-                    <i class="fas fa-search" style="position:absolute;left:0.75rem;top:50%;transform:translateY(-50%);color:var(--color-neutral-400);font-size:0.875rem"></i>
-                    <input type="text" class="form-input" style="padding-left:2.25rem"
-                           placeholder="Search products, vendors..."
-                           value="@State.SearchQuery"
-                           @oninput="OnSearchInput" />
-                </div>
-
-                <!-- Category filter -->
-                <div style="min-width:180px">
-                    <select class="form-input form-select" @onchange="OnCategoryChange">
-                        <option value="">All Categories</option>
-                        @foreach (var cat in State.Categories)
-                        {
-                            <option value="@cat.Name" selected="@(State.SelectedCategory == cat.Name)">@cat.Name (@cat.ProductCount)</option>
-                        }
-                    </select>
-                </div>
-
-                <!-- Halal filter -->
-                <div style="min-width:160px">
-                    <select class="form-input form-select" @onchange="OnHalalChange">
-                        <option value="">All Status</option>
-                        <option value="Verified" selected="@(State.SelectedHalalStatus == "Verified")">✅ Halal Verified</option>
-                        <option value="Unverified" selected="@(State.SelectedHalalStatus == "Unverified")">⏳ Unverified</option>
-                    </select>
-                </div>
-
-                @if (!string.IsNullOrEmpty(State.SearchQuery) || !string.IsNullOrEmpty(State.SelectedCategory) || !string.IsNullOrEmpty(State.SelectedHalalStatus))
+    <RadzenCard class="rz-shadow-0 filter-card mb-6">
+        <RadzenRow Gap="1rem" AlignItems="AlignItems.End">
+            <RadzenColumn Size="12" SizeMD="5">
+                <RadzenFormField Text="Search" Variant="Variant.Outlined" Style="width:100%">
+                    <Start><RadzenIcon Icon="search" /></Start>
+                    <ChildContent>
+                        <RadzenTextBox Value="@State.SearchQuery" @oninput="OnSearchInput" Placeholder="Search products, vendors..." Style="width:100%" />
+                    </ChildContent>
+                </RadzenFormField>
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeSM="6" SizeMD="3">
+                <RadzenFormField Text="Category" Variant="Variant.Outlined" Style="width:100%">
+                    <ChildContent>
+                        <RadzenDropDown TValue="string"
+                                        Data="@_categoryOptions"
+                                        TextProperty="Label"
+                                        ValueProperty="Value"
+                                        Value="@State.SelectedCategory"
+                                        Change="OnCategoryChange"
+                                        Style="width:100%" />
+                    </ChildContent>
+                </RadzenFormField>
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeSM="6" SizeMD="2">
+                <RadzenFormField Text="Halal status" Variant="Variant.Outlined" Style="width:100%">
+                    <ChildContent>
+                        <RadzenDropDown TValue="string"
+                                        Data="@_statusOptions"
+                                        TextProperty="Label"
+                                        ValueProperty="Value"
+                                        Value="@State.SelectedHalalStatus"
+                                        Change="OnHalalChange"
+                                        Style="width:100%" />
+                    </ChildContent>
+                </RadzenFormField>
+            </RadzenColumn>
+            <RadzenColumn Size="12" SizeMD="2">
+                @if (HasFilters)
                 {
-                    <button class="btn btn-ghost btn-sm" @onclick="ClearFilters">
-                        <i class="fas fa-times"></i> Clear
-                    </button>
+                    <RadzenButton Text="Clear filters" Icon="close" ButtonStyle="ButtonStyle.Light" Click="ClearFilters" Style="width:100%" />
                 }
-            </div>
-        </div>
-    </div>
+            </RadzenColumn>
+        </RadzenRow>
+    </RadzenCard>
 
-    <!-- Product Grid -->
     @if (State.IsLoading)
     {
-        <div class="grid grid-4">
+        <RadzenRow Gap="1rem">
             @for (var i = 0; i < 8; i++)
-            {<div class="skeleton" style="height:300px;border-radius:var(--radius-lg)"></div>}
-        </div>
+            {
+                <RadzenColumn Size="12" SizeSM="6" SizeLG="3">
+                    <RadzenCard class="rz-shadow-0" Style="padding:1rem;">
+                        <div class="skeleton" style="height:180px;border-radius:var(--radius-lg)"></div>
+                        <div class="skeleton" style="height:1rem;margin-top:1rem;width:70%"></div>
+                        <div class="skeleton" style="height:0.875rem;margin-top:0.5rem;width:45%"></div>
+                    </RadzenCard>
+                </RadzenColumn>
+            }
+        </RadzenRow>
     }
     else if (!State.FilteredProducts.Any())
     {
-        <div class="card" style="text-align:center;padding:var(--space-12)">
-            <i class="fas fa-search fa-3x" style="color:var(--color-neutral-300);margin-bottom:var(--space-4)"></i>
-            <h3 class="text-xl font-bold mb-2">No products found</h3>
-            <p class="text-muted mb-4">Try adjusting your search or filters</p>
-            <button class="btn btn-primary" @onclick="ClearFilters">Clear Filters</button>
-        </div>
+        <RadzenCard class="rz-shadow-0 empty-state-card">
+            <RadzenStack AlignItems="AlignItems.Center" Gap="0.75rem" Style="padding:2.5rem 1rem;text-align:center;">
+                <RadzenIcon Icon="search_off" Style="font-size:2rem;color:var(--rz-text-tertiary-color)" />
+                <RadzenText TextStyle="TextStyle.H6" Style="margin:0">No products found</RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2" class="rz-color-secondary" Style="margin:0">Try adjusting your search or filters.</RadzenText>
+                @if (HasFilters)
+                {
+                    <RadzenButton Text="Clear filters" ButtonStyle="ButtonStyle.Primary" Click="ClearFilters" />
+                }
+            </RadzenStack>
+        </RadzenCard>
     }
     else
     {
-        <div class="grid grid-4">
+        <RadzenRow Gap="1rem">
             @foreach (var p in State.FilteredProducts)
-            {<ProductCard Product="p" />}
-        </div>
+            {
+                <RadzenColumn Size="12" SizeSM="6" SizeLG="3">
+                    <ProductCard Product="p" />
+                </RadzenColumn>
+            }
+        </RadzenRow>
     }
 </section>
 
 @code {
+    private bool HasFilters => !string.IsNullOrWhiteSpace(State.SearchQuery)
+        || !string.IsNullOrWhiteSpace(State.SelectedCategory)
+        || !string.IsNullOrWhiteSpace(State.SelectedHalalStatus);
+
+    private IEnumerable<CategoryOption> _categoryOptions => new[] { new CategoryOption("", "All categories") }
+        .Concat(State.Categories.Select(c => new CategoryOption(c.Name, $"{c.Name} ({c.ProductCount})")));
+
+    private static readonly CategoryOption[] _statusOptions =
+    [
+        new("", "All statuses"),
+        new("Verified", "Halal verified"),
+        new("Unverified", "Unverified")
+    ];
+
     protected override async Task OnInitializedAsync()
     {
         State.OnChange += OnStateChanged;
-        if (!State.Products.Any())
-        {
-            await State.LoadProductsAsync();
-            await State.LoadCategoriesAsync();
-        }
+        ReadQuery();
+        if (!State.Products.Any()) await State.LoadProductsAsync();
+        if (!State.Categories.Any()) await State.LoadCategoriesAsync();
     }
 
-    private void OnSearchInput(ChangeEventArgs e)
+    protected override void OnParametersSet() => ReadQuery();
+
+    private void ReadQuery()
     {
-        State.SetSearchQuery(e.Value?.ToString() ?? "");
+        var uri = Nav.ToAbsoluteUri(Nav.Uri);
+        var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        if (query.TryGetValue("q", out var q)) State.SetSearchQuery(q.ToString());
+        if (query.TryGetValue("category", out var cat)) State.SetCategoryFilter(cat.ToString());
+        if (query.TryGetValue("halalStatus", out var status)) State.SetHalalFilter(status.ToString());
     }
 
-    private void OnCategoryChange(ChangeEventArgs e)
-    {
-        var value = e.Value?.ToString();
-        State.SetCategoryFilter(string.IsNullOrEmpty(value) ? null : value);
-    }
+    private void OnSearchInput(ChangeEventArgs e) => State.SetSearchQuery(e.Value?.ToString() ?? "");
 
-    private void OnHalalChange(ChangeEventArgs e)
-    {
-        var value = e.Value?.ToString();
-        State.SetHalalFilter(string.IsNullOrEmpty(value) ? null : value);
-    }
+    private void OnCategoryChange(object? value) => State.SetCategoryFilter(string.IsNullOrWhiteSpace(value?.ToString()) ? null : value?.ToString());
+
+    private void OnHalalChange(object? value) => State.SetHalalFilter(string.IsNullOrWhiteSpace(value?.ToString()) ? null : value?.ToString());
 
     private void ClearFilters()
     {
-        State.SetSearchQuery("");
+        State.SetSearchQuery(string.Empty);
         State.SetCategoryFilter(null);
         State.SetHalalFilter(null);
+        Nav.NavigateTo("/products");
     }
 
     private void OnStateChanged() => InvokeAsync(StateHasChanged);
+
     public void Dispose() => State.OnChange -= OnStateChanged;
+
+    private sealed record CategoryOption(string Value, string Label);
 }

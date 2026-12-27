@@ -1,20 +1,17 @@
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 @inject IThemeService Theme
 @inject CartState Cart
-@inject AppState App
 @implements IDisposable
 
-<SiteNav />
-
-<main class="app-main">
-    @Body
-</main>
-
-<Footer />
-<BottomNav />
-
-<div class="scrim" id="hc-scrim"></div>
-<div class="toast-wrap"></div>
+<div class="app-shell">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <SiteNav />
+    <main class="app-main" id="main-content" tabindex="-1">
+        @Body
+    </main>
+    <Footer />
+    <BottomNav />
+</div>
 
 @code {
     protected override void OnInitialized()

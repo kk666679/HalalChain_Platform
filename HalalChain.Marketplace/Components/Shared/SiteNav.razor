@@ -1,31 +1,32 @@
-@inject CartState Cart
+﻿@inject CartState Cart
 @inject ISearchService Search
 @inject IThemeService Theme
 @inject NavigationManager Nav
 @inject AuthService Auth
+@inject ILogger<SiteNav> Logger
 @implements IDisposable
 
 <header class="site-nav">
     <div class="container nav-inner">
-        <a class="brand" href="/">
-            <span class="brand-mark">◈</span>
+        <a class="brand" href="/" aria-label="HalalChain home">
+            <span class="brand-mark" aria-hidden="true">◈</span>
             <span class="brand-name">HalalChain</span>
         </a>
 
-        <nav class="nav-main" aria-label="Departments">
+        <nav class="nav-main" aria-label="Primary">
             <div class="nav-mega" @onmouseenter="OpenMega" @onmouseleave="CloseMega">
-                <button class="nav-mega-btn" aria-expanded="@_megaOpen" @onclick="ToggleMega">
-                    <span>Departments</span>
-                    <span class="caret">▾</span>
+                <button class="nav-mega-btn" type="button" aria-expanded="@_megaOpen" aria-controls="department-menu" @onclick="ToggleMega">
+                    <span>Shop</span>
+                    <span class="caret" aria-hidden="true">▾</span>
                 </button>
                 @if (_megaOpen && _departments.Length > 0)
                 {
-                    <div class="nav-mega-panel">
+                    <div class="nav-mega-panel" id="department-menu" role="menu">
                         <div class="grid grid-3">
                             @foreach (var d in _departments)
                             {
                                 <a class="mega-item" href="/browse?department=@d.Slug" @onclick="CloseMega">
-                                    <span class="mega-icon">@(d.IconClass ?? "◈")</span>
+                                    <span class="mega-icon" aria-hidden="true">@(d.IconClass ?? "◈")</span>
                                     <span>
                                         <strong>@d.Name</strong>
                                         <span class="small muted">@d.Description</span>
@@ -37,24 +38,28 @@
                 }
             </div>
 
-            <a class="nav-link" href="/browse?status=1">Verified</a>
-            <a class="nav-link" href="/vendors">Vendors</a>
-            <a class="nav-link" href="/verify">Verify</a>
+            <NavLink class="nav-link" href="/browse?status=1">Verified</NavLink>
+            <NavLink class="nav-link" href="/vendors">Vendors</NavLink>
+            <NavLink class="nav-link" href="/verify">Verify</NavLink>
         </nav>
 
         <div class="nav-search">
-            <div class="search-box">
-                <input type="text" placeholder="Search halal products…"
-                       @bind="_searchQuery" @bind:event="oninput"
+            <div class="search-box" role="search">
+                <label class="sr-only" for="site-search">Search halal products</label>
+                <input id="site-search" type="search" placeholder="Search products, brands, vendors…"
+                       value="@_searchQuery" autocomplete="off" role="combobox"
+                       aria-autocomplete="list" aria-controls="site-search-results"
+                       aria-expanded="@(_showSuggestions && _suggestions.Length > 0)"
+                       @oninput="OnSearchInput"
                        @onfocus="OnSearchFocus" @onblur="OnSearchBlur"
                        @onkeydown="OnSearchKey" />
                 @if (_showSuggestions && _suggestions.Length > 0)
                 {
-                    <ul class="search-suggestions">
+                    <ul class="search-suggestions" id="site-search-results" role="listbox" aria-label="Search suggestions">
                         @foreach (var s in _suggestions)
                         {
-                            <li>
-                                <a href="@s.Href">
+                            <li @key="s.Href" role="option">
+                                <a href="@s.Href" @onclick="CloseSuggestions">
                                     <span>@s.Text</span>
                                     @if (!string.IsNullOrEmpty(s.Category))
                                     {
@@ -69,19 +74,19 @@
         </div>
 
         <div class="nav-actions">
-            <button class="icon-btn" @onclick="Theme.ToggleAsync" aria-label="Toggle theme">
-                @if (Theme.CurrentTheme == "dark") { <span>☀</span> } else { <span>☾</span> }
+            <button class="icon-btn" type="button" @onclick="Theme.ToggleAsync" aria-label="Switch to @(Theme.CurrentTheme == "dark" ? "light" : "dark") theme" aria-pressed="@(Theme.CurrentTheme == "dark")">
+                <span aria-hidden="true">@(Theme.CurrentTheme == "dark" ? "☀" : "☾")</span>
             </button>
 
             <a class="icon-btn" href="/account/wishlist" aria-label="Wishlist">
-                <span>♡</span>
+                <span aria-hidden="true">♡</span>
             </a>
 
-            <a class="icon-btn nav-cart" href="/cart" aria-label="Cart">
-                <span>🛒</span>
+            <a class="icon-btn nav-cart" href="/cart" aria-label="Cart, @Cart.ItemCount items">
+                <span aria-hidden="true">🛒</span>
                 @if (Cart.ItemCount > 0)
                 {
-                    <span class="nav-badge">@Cart.ItemCount</span>
+                    <span class="nav-badge" aria-hidden="true">@Cart.ItemCount</span>
                 }
             </a>
 
@@ -93,20 +98,23 @@
             {
                 <a class="btn btn-ghost btn-sm" href="/account/login">Sign in</a>
             }
-        </div>
 
-        <button class="nav-burger" @onclick="ToggleMobile" aria-label="Menu">☰</button>
+            <button class="nav-burger" type="button" @onclick="ToggleMobile" aria-label="Toggle menu" aria-expanded="@_mobileOpen" aria-controls="mobile-navigation">
+                <span aria-hidden="true">@(_mobileOpen ? "✕" : "☰")</span>
+            </button>
+        </div>
     </div>
 
     @if (_mobileOpen)
     {
-        <div class="nav-mobile">
+        <nav class="nav-mobile" id="mobile-navigation" aria-label="Mobile navigation">
             <a href="/browse" @onclick="CloseMobile">Browse</a>
+            <a href="/browse?status=1" @onclick="CloseMobile">Verified</a>
             <a href="/vendors" @onclick="CloseMobile">Vendors</a>
             <a href="/verify" @onclick="CloseMobile">Verify</a>
             <a href="/cart" @onclick="CloseMobile">Cart (@Cart.ItemCount)</a>
             <a href="/account" @onclick="CloseMobile">Account</a>
-        </div>
+        </nav>
     }
 </header>
 
@@ -120,6 +128,7 @@
     private bool _mobileOpen;
     private bool _showSuggestions;
     private CancellationTokenSource? _searchCts;
+    private readonly CancellationTokenSource _lifetimeCts = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -129,8 +138,19 @@
             var result = await Http.GetFromJsonAsync<ApiResult<DepartmentDto[]>>($"{Nav.BaseUri}api/nav/departments");
             if (result?.IsSuccess == true && result.Data != null) _departments = result.Data;
         }
-        catch { /* degrade gracefully */ }
-        try { await Cart.LoadAsync(); } catch { }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "Could not load marketplace departments for the navigation menu");
+        }
+
+        try
+        {
+            await Cart.LoadAsync();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "Could not load the cart for the navigation menu");
+        }
     }
 
     private void OnCartChanged() => InvokeAsync(StateHasChanged);
@@ -141,43 +161,76 @@
     private void ToggleMobile() => _mobileOpen = !_mobileOpen;
     private void CloseMobile() => _mobileOpen = false;
 
-    private async Task OnSearchFocus()
+    private Task OnSearchFocus()
     {
-        _showSuggestions = _searchQuery.Length >= 2;
-        if (_showSuggestions) await RunSuggestions();
+        _showSuggestions = _searchQuery.Length >= 2 && _suggestions.Length > 0;
+        return Task.CompletedTask;
     }
 
     private async Task OnSearchBlur()
     {
-        await Task.Delay(200);
+        await Task.Delay(120);
         _showSuggestions = false;
     }
 
-    private async Task OnSearchKey(KeyboardEventArgs e)
+    private void OnSearchKey(KeyboardEventArgs e)
     {
-        if (e.Key == "Enter")
+        if (e.Key == "Escape")
+        {
+            _showSuggestions = false;
+        }
+        else if (e.Key == "Enter" && !string.IsNullOrWhiteSpace(_searchQuery))
         {
             Nav.NavigateTo($"/browse?search={Uri.EscapeDataString(_searchQuery)}");
             _showSuggestions = false;
         }
-        else if (_searchQuery.Length >= 2)
-        {
-            _showSuggestions = true;
-            await RunSuggestions();
-        }
     }
 
-    private async Task RunSuggestions()
+    private async Task OnSearchInput(ChangeEventArgs args)
     {
+        _searchQuery = args.Value?.ToString() ?? string.Empty;
         _searchCts?.Cancel();
-        _searchCts = new CancellationTokenSource();
-        try 
-        { 
-            var result = await Search.GetSuggestionsAsync(_searchQuery, 8, _searchCts.Token);
-            _suggestions = result.IsSuccess ? (result.Value ?? []) : []; 
+        _searchCts?.Dispose();
+        _searchCts = CancellationTokenSource.CreateLinkedTokenSource(_lifetimeCts.Token);
+        var token = _searchCts.Token;
+
+        if (_searchQuery.Trim().Length < 2)
+        {
+            _suggestions = Array.Empty<SearchSuggestionDto>();
+            _showSuggestions = false;
+            return;
         }
-        catch { _suggestions = Array.Empty<SearchSuggestionDto>(); }
+
+        _showSuggestions = true;
+        try
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(180), token);
+            var result = await Search.GetSuggestionsAsync(_searchQuery.Trim(), 8, token);
+            if (!token.IsCancellationRequested)
+            {
+                _suggestions = result.IsSuccess ? result.Value ?? [] : [];
+                _showSuggestions = _suggestions.Length > 0;
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+        }
+        catch (Exception exception)
+        {
+            Logger.LogWarning(exception, "Marketplace search suggestions failed");
+            _suggestions = Array.Empty<SearchSuggestionDto>();
+            _showSuggestions = false;
+        }
     }
 
-    public void Dispose() => Cart.OnChange -= OnCartChanged;
+    private void CloseSuggestions() => _showSuggestions = false;
+
+    public void Dispose()
+    {
+        Cart.OnChange -= OnCartChanged;
+        _lifetimeCts.Cancel();
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        _lifetimeCts.Dispose();
+    }
 }

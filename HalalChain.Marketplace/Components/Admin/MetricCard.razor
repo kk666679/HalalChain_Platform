@@ -29,7 +29,7 @@
         <span class="metric-label">@Label</span>
         @if (!string.IsNullOrEmpty(Icon))
         {
-            <span class="metric-icon" aria-hidden="true">@GetIconSvg(Icon)</span>
+            <span class="metric-icon" aria-hidden="true">@((MarkupString)GetIconSvg(Icon))</span>
         }
     </div>
 

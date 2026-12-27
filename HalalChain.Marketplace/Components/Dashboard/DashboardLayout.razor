@@ -4,6 +4,7 @@
 @inject ILogger<DashboardLayout> Logger
 
 <div class="dashboard-container" data-tenant="@TenantContext.TenantId" data-theme="@Config?.Theme">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <!-- Header -->
     <DashboardHeader Config="Config?.Header" 
                      Brand="new BrandConfig { 
@@ -21,7 +22,15 @@
         </aside>
 
         <!-- Main Content -->
-        <main class="dashboard-main" role="main">
+        <main class="dashboard-main" id="main-content" role="main" tabindex="-1">
+            <div class="dashboard-main-header">
+                @if (!string.IsNullOrWhiteSpace(PageTitle))
+                {
+                    <h1 class="dashboard-page-title">@PageTitle</h1>
+                }
+                <DashboardBreadcrumb Breadcrumbs="BreadcrumbItems" />
+            </div>
+
             @if (ChildContent is not null)
             {
                 <div class="dashboard-page-content">
@@ -35,12 +44,12 @@
                     {
                         @if (regionConfig.ComponentName != null)
                         {
-                            <section class="dashboard-region @regionConfig.LayoutClass" 
+                            <section class="dashboard-region @regionConfig.LayoutClass"
                                      id="region-@regionId"
                                      role="region"
                                      aria-label="@regionConfig.DisplayName">
-                                <DashboardRegion RegionId="regionId" 
-                                                RegionConfig="regionConfig" 
+                                <DashboardRegion RegionId="regionId"
+                                                RegionConfig="regionConfig"
                                                 Widgets="Widgets.GetValueOrDefault(regionId, new())" />
                             </section>
                         }

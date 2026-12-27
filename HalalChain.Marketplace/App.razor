@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Components.Authorization
 @using Radzen
 @using Radzen.Blazor
 @using HalalChain.Marketplace.Components.Layouts
@@ -5,20 +6,27 @@
 @using System.Reflection
 <RealtimeNotificationBridge />
 <LocalizerBootstrap />
-<Router AppAssembly="typeof(App).Assembly">
-    <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="@(ResolveLayout(routeData))" />
-    </Found>
-    <NotFound>
-        <LayoutView Layout="typeof(StorefrontLayout)">
-            <div class="container" style="padding:var(--space-16) 0;text-align:center">
-                <h1 class="text-4xl font-bold mb-4">404</h1>
-                <p class="text-muted text-lg mb-6">Page not found</p>
-                <a href="/" class="btn btn-primary">Go Home</a>
-            </div>
-        </LayoutView>
-    </NotFound>
-</Router>
+<MarketplaceErrorBoundary>
+    <CascadingAuthenticationState>
+    <Router AppAssembly="typeof(App).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="@(ResolveLayout(routeData))" />
+        </Found>
+        <NotFound>
+            <LayoutView Layout="typeof(StorefrontLayout)">
+                <section class="container section-sm" aria-labelledby="not-found-title">
+                    <div class="panel card-pad">
+                        <p class="eyebrow">404</p>
+                        <h1 id="not-found-title">Page not found</h1>
+                        <p class="muted">The link may be out of date, or the page may have moved.</p>
+                        <a href="/" class="btn btn-primary">Go to marketplace home</a>
+                    </div>
+                </section>
+            </LayoutView>
+        </NotFound>
+    </Router>
+</CascadingAuthenticationState>
+</MarketplaceErrorBoundary>
 <RadzenComponents />
 
 @code {
@@ -33,9 +41,10 @@
         var routeTemplate = pageType.GetCustomAttribute<RouteAttribute>()?.Template;
         if (!string.IsNullOrEmpty(routeTemplate))
         {
+            // Tenant dashboard pages render DashboardLayout themselves; use an empty outer layout.
             if (routeTemplate.StartsWith("/tenant", StringComparison.OrdinalIgnoreCase)
                 && routeTemplate.Contains("dashboard", StringComparison.OrdinalIgnoreCase))
-                return typeof(DashboardLayout);
+                return typeof(EmptyLayout);
             if (routeTemplate.StartsWith("/admin", StringComparison.OrdinalIgnoreCase))
                 return typeof(AdminLayout);
             if (routeTemplate.StartsWith("/vendor", StringComparison.OrdinalIgnoreCase))
