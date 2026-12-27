@@ -1014,7 +1014,7 @@
 .scrim {
   position: fixed;
   inset: 0;
-  background: rgba(20, 18, 14, 0.45);
+  background: rgba(5, 5, 5, 0.55);
   z-index: 100;
   opacity: 0;
   pointer-events: none;
@@ -1095,12 +1095,15 @@
 }
 
 .toast {
-  background: var(--color-neutral-900);
-  color: #fff;
+  background: var(--glass-bg-strong, rgba(255,255,255,0.07));
+  color: var(--color-text-primary);
   padding: 10px 16px;
   border-radius: var(--radius-full);
   font-size: var(--text-sm);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--glass-shadow-hover, 0 16px 48px rgba(0,0,0,0.45));
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.09));
+  backdrop-filter: blur(var(--glass-blur-md, 16px)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-md, 16px)) saturate(140%);
   animation: toastIn var(--transition-base);
 }
 

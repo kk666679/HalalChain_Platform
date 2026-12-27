@@ -27,9 +27,9 @@
   display: flex; align-items: center; justify-content: center;
   font-size: var(--text-lg);
 }
-.kpi-card__icon--brand { background: rgba(94, 122, 72, 0.15); color: var(--color-brand-600); }
-.kpi-card__icon--secondary { background: rgba(184, 145, 46, 0.15); color: var(--color-secondary-600); }
-.kpi-card__icon--accent { background: rgba(94, 107, 153, 0.15); color: var(--color-accent-600); }
+.kpi-card__icon--brand { background: rgba(168, 85, 247, 0.16); color: var(--color-brand-600); }
+.kpi-card__icon--secondary { background: rgba(163, 230, 53, 0.16); color: var(--color-secondary-600); }
+.kpi-card__icon--accent { background: rgba(217, 70, 239, 0.16); color: var(--color-accent-600); }
 .kpi-card__icon--success { background: rgba(26, 122, 106, 0.15); color: var(--color-success); }
 .kpi-card__icon--warning { background: rgba(199, 122, 26, 0.15); color: var(--color-warning); }
 .kpi-card__icon--danger { background: rgba(196, 43, 43, 0.15); color: var(--color-danger); }
@@ -55,9 +55,9 @@
   display: flex; align-items: center; justify-content: center;
   font-size: var(--text-sm); flex-shrink: 0;
 }
-.activity-item__icon--success { background: rgba(94, 122, 72, 0.15); color: var(--color-brand-600); }
-.activity-item__icon--warning { background: rgba(184, 145, 46, 0.15); color: var(--color-secondary-600); }
-.activity-item__icon--info { background: rgba(94, 107, 153, 0.15); color: var(--color-accent-600); }
+.activity-item__icon--success { background: rgba(168, 85, 247, 0.16); color: var(--color-brand-600); }
+.activity-item__icon--warning { background: rgba(163, 230, 53, 0.16); color: var(--color-secondary-600); }
+.activity-item__icon--info { background: rgba(217, 70, 239, 0.16); color: var(--color-accent-600); }
 .activity-item__icon--danger { background: rgba(196, 43, 43, 0.15); color: var(--color-danger); }
 .activity-item__content { flex: 1; }
 .activity-item__title { font-size: var(--text-sm); font-weight: var(--font-medium); color: var(--hc-text); }
@@ -105,7 +105,7 @@
   border: 2px solid var(--hc-border); transition: all var(--transition-fast);
 }
 .cert-stat:hover { border-color: var(--hc-border-strong); }
-.cert-stat.active { border-color: var(--color-action-primary); background: rgba(94, 122, 72, 0.08); }
+.cert-stat.active { border-color: var(--color-action-primary); background: rgba(168, 85, 247, 0.10); }
 .cert-stat-value { font-size: var(--text-2xl); font-weight: var(--font-bold); color: var(--hc-text); }
 .cert-stat-label { font-size: var(--text-sm); color: var(--color-text-muted); }
 .cert-id { display: flex; align-items: center; gap: var(--space-2); }

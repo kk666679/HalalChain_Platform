@@ -520,7 +520,7 @@
 
 /* ── Hero ── */
 .sf-hero {
-  background: radial-gradient(120% 140% at 0% 0%, var(--color-brand-700, #374A29), var(--color-brand-900, #1C2416));
+  background: radial-gradient(120% 140% at 0% 0%, var(--color-brand-700, #7e22ce), var(--color-brand-900, #581c87));
   color: var(--color-text-inverse, #fff);
   padding: var(--space-16, 4rem) 0;
   text-align: center;
@@ -546,7 +546,7 @@
 
 /* ── Footer ── */
 .sf-footer {
-  background: var(--color-neutral-900, #1A1917);
+  background: var(--color-neutral-900, #18181b);
   color: var(--color-text-inverse, #fff);
   padding: var(--space-12, 3rem) 0 var(--space-8, 2rem);
   margin-top: var(--space-16, 4rem);
@@ -600,8 +600,8 @@
 }
 
 .vendor-badge {
-  background: var(--color-brand-100, #E8EBDC);
-  color: var(--color-brand-700, #374A29);
+  background: var(--color-brand-100, #f3e8ff);
+  color: var(--color-brand-700, #7e22ce);
   font-size: var(--text-xs, 0.75rem);
   font-weight: var(--font-medium, 500);
   padding: var(--space-1, 0.25rem) var(--space-2, 0.5rem);
@@ -667,7 +667,7 @@
   background: var(--color-surface-elevated, #111111);
 }
 [data-theme=dark] .sf-announcement {
-  background: var(--color-brand-700, #374A29);
+  background: var(--color-brand-700, #7e22ce);
 }
 [data-theme=dark] .sf-search {
   background: var(--color-surface-muted, rgba(255, 255, 255, 0.06));
@@ -713,8 +713,8 @@
   background: var(--color-surface-elevated, #111111);
 }
 [data-theme=dark] .vendor-badge {
-  background: var(--color-brand-200, #D0D6B8);
-  color: var(--color-brand-800, #2A3720);
+  background: var(--color-brand-200, #e9d5ff);
+  color: var(--color-brand-800, #6b21a8);
 }
 [data-theme=dark] .vendor-nav-link:hover {
   background: var(--color-action-subtle, rgba(255, 255, 255, 0.06));

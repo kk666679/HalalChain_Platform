@@ -450,7 +450,7 @@
 }
 
 .text-primary {
-  color: var(--color-primary-500, var(--color-brand-500, #5E7A48));
+  color: var(--color-primary-500, var(--color-brand-500, #a855f7));
 }
 
 .text-inverse {
@@ -924,8 +924,8 @@
 }
 .form-control:focus {
   outline: none;
-  border-color: var(--color-border-brand, #5E7A48);
-  box-shadow: 0 0 0 3px var(--color-action-primary-soft, rgba(94, 122, 72, 0.2));
+  border-color: var(--color-border-brand, #a855f7);
+  box-shadow: 0 0 0 3px var(--color-action-primary-soft, rgba(168, 85, 247, 0.2));
 }
 
 .checkbox {
@@ -938,7 +938,7 @@
 .checkbox input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: var(--color-primary-500, var(--color-brand-500, #5E7A48));
+  accent-color: var(--color-primary-500, var(--color-brand-500, #a855f7));
   cursor: pointer;
 }
 

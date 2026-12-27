@@ -154,13 +154,13 @@
 /* NEW: shimmer-pulse for live indicators */
 @keyframes shimmer-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(71, 95, 53, 0.45);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.48);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(71, 95, 53, 0);
+    box-shadow: 0 0 0 10px rgba(168, 85, 247, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(71, 95, 53, 0);
+    box-shadow: 0 0 0 0 rgba(168, 85, 247, 0);
   }
 }
 /* NEW: text-gradient shift */

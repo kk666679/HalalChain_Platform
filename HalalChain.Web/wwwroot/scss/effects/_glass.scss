@@ -84,9 +84,9 @@
 /* ── Backdrop-filter fallback ── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass, .glass-elevated, .glass-interactive, .glass-depth { background: var(--glass-bg-strong); }
-  .glass-subtle { background: rgba(250, 249, 246, 0.92); }
+  .glass-subtle { background: rgba(5, 5, 5, 0.92); }
   .dark-theme .glass,
-  .dark-theme .glass-subtle { background: rgba(26, 25, 23, 0.94); }
+  .dark-theme .glass-subtle { background: rgba(5, 5, 5, 0.94); }
 }
 
 /* ── Container-query responsive glass intensity ── */

@@ -359,3 +359,95 @@
     color: #333 !important;
   }
 }
+/* ═══════════════════════════════════════════════════════════════
+   MOBILE-FIRST ENHANCEMENTS — progressive enhancement
+   Base styles target small screens; min-width queries scale up.
+   ═══════════════════════════════════════════════════════════════ */
+/* Touch-friendly targets */
+.btn, .icon-btn, .nav-link, .chip {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.input, .select, textarea.input {
+  min-height: 44px;
+  font-size: 16px; /* prevent iOS zoom */
+}
+
+/* Fluid media */
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Mobile-first grid defaults (1 column) */
+.grid, .grid-2, .grid-3, .grid-4, .grid-products,
+.kpi-grid, .stats-grid, .charts-grid, .quick-actions {
+  grid-template-columns: 1fr;
+}
+
+/* Small phones and up */
+@media (min-width: 480px) {
+  .grid-2, .stats-grid, .quick-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .product-grid, .grid-products {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+/* Tablets and up */
+@media (min-width: 768px) {
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .kpi-grid, .admin-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+  .container {
+    padding-inline: var(--space-4, 1rem);
+  }
+}
+/* Desktops and up */
+@media (min-width: 1024px) {
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .kpi-grid, .admin-stats, .stats-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .charts-grid {
+    grid-template-columns: 2fr 1fr;
+  }
+  .bottom-grid {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+/* Wide screens */
+@media (min-width: 1280px) {
+  .container {
+    max-width: var(--container-xl, 1280px);
+  }
+}
+/* Safe area insets for notched devices */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .app-main {
+    padding-bottom: calc(var(--bottom-nav-height, 58px) + env(safe-area-inset-bottom));
+  }
+}
+/* Smooth scrolling + tap highlight */
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
