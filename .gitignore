@@ -87,3 +87,18 @@ halalchain.db
 .cline_inbox/*
 
 HalalChain-Cli/test/*
+
+# ─── Python build metadata ───────────────────────────────────────────────────
+*.egg-info/
+
+# ─── SQLite sidecar files ────────────────────────────────────────────────────
+*.db-shm
+*.db-wal
+*.db-journal
+
+# ─── Runtime database files ──────────────────────────────────────────────────
+HalalChain.Marketplace/platform-marketplace.db
+
+# ─── Local run output ────────────────────────────────────────────────────────
+run_out.txt
+run_err.txt

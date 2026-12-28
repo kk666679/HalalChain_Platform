@@ -389,20 +389,45 @@ button {
   color: var(--color-text-primary);
 }
 
-.brand .mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  background: var(--color-brand-600);
-  color: #fff;
-  box-shadow: var(--shadow-brand);
+.brand .mark,
+.brand-mark {
+  display: inline-block;
+  width: 36px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border-radius: 4px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.18));
 }
 
 .brand .mark svg {
   width: 20px;
   height: 20px;
+}
+
+.brand-name {
+  letter-spacing: 0.01em;
+}
+
+.auth-brand,
+.admin-brand,
+.vendor-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.auth-brand-mark,
+.admin-brand-mark,
+.vendor-brand-mark {
+  width: 36px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border-radius: 4px;
 }
 
 .nav-links {
