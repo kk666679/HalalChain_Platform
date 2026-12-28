@@ -3,6 +3,7 @@ using HalalChain.Platform.Contracts.Catalog.Dto;
 using HalalChain.Platform.Contracts.Commerce.Dto;
 using HalalChain.Platform.Contracts.Halal.Dto;
 using HalalChain.Platform.Contracts.Vendors.Dto;
+using HalalChain.Platform.Contracts.Vendors.Requests;
 using HalalChain.Platform.Http.Models;
 
 namespace HalalChain.Platform.Http.Services;
@@ -73,6 +74,12 @@ public interface IPlatformApiClient
     Task<ApiResult<VendorDto[]>> GetVendorsAsync(CancellationToken ct = default);
 
     Task<ApiResult<VendorDto?>> GetVendorByIdAsync(Guid id, CancellationToken ct = default);
+
+    Task<ApiResult<VendorDto?>> RegisterVendorAsync(RegisterVendorRequest request, CancellationToken ct = default);
+
+    Task<ApiResult<VendorDto?>> UpdateVendorAsync(Guid id, UpdateVendorRequest request, CancellationToken ct = default);
+
+    Task<ApiResult<bool>> DeleteVendorAsync(Guid id, CancellationToken ct = default);
 
     /// <summary>Alias of <see cref="GetVendorByIdAsync"/> kept for hosts
     /// that previously used a different method name.</summary>

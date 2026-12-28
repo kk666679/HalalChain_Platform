@@ -16,5 +16,6 @@ public sealed class Certificate
     public DateTimeOffset ExpiryDate { get; set; }
     public string? Scope { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
     public List<HalalVerification> Verifications { get; set; } = [];
 }

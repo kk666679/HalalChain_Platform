@@ -7,7 +7,7 @@ evidence collection, policy evaluation, and multivendor commerce.
 **Status:** Architecture ahead of implementation. See [Current status](#current-status).
 
 **Stack (as actually referenced in the tree):** .NET 10 (`net10.0`) ·
-ASP.NET Core / EF Core 10.0.11 · Npgsql 10.0.3 · Nethereum.Web3 6.1.0 ·
+ASP.NET Core / EF Core 10.0.16 · Npgsql 10.0.3 · Nethereum.Web3 6.1.0 ·
 Radzen.Blazor 11.3.2 · AutoMapper 16.2.0 · StackExchange.Redis 3.1.31 ·
 Python 3.11+ (FastAPI) · Node 22+ (npm workspace) · Foundry (forge-std
 vendored as a git submodule)
@@ -383,7 +383,7 @@ The two documents use independent §1–§16 numbering.
 ├── HalalChain.Platform.sln          # Main .NET solution — 18 projects
 ├── Directory.Build.props            # Shared .NET defaults (net10.0, nullable, implicit usings)
 ├── Directory.Build.targets
-├── global.json                      # Pins the .NET SDK (10.0.200, latestFeature roll-forward)
+├── global.json                      # Pins the .NET SDK (10.0.405, latestFeature roll-forward)
 ├── docker-compose.yml               # Full local stack
 ├── Dockerfile                       # Platform API image
 ├── service-manifest.yaml            # Canonical service inventory and ports

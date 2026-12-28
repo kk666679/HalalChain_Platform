@@ -1,4 +1,4 @@
-namespace HalalChain.Domain.Catalog;
+﻿namespace HalalChain.Domain.Catalog;
 
 public sealed class CertificationBody
 {
@@ -12,6 +12,7 @@ public sealed class CertificationBody
     public CertificationTrustTier TrustTier { get; set; } = CertificationTrustTier.Tier2_Reputable;
     public string? Description { get; set; }
     public bool IsActive { get; set; } = true;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
 }
 
 public sealed class Facility
@@ -26,6 +27,7 @@ public sealed class Facility
     public double? Longitude { get; set; }
     public List<Guid> CertificationBodyIds { get; set; } = [];
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
 }
 
 public sealed class Country
@@ -35,4 +37,5 @@ public sealed class Country
     public string Name { get; set; } = string.Empty;
     public string Region { get; set; } = string.Empty;
     public bool IsActive { get; set; } = true;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
 }

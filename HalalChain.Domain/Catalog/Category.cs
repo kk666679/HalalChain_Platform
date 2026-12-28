@@ -9,4 +9,5 @@ public sealed class Category
     public Category? Parent { get; set; }
     public List<Category> Children { get; set; } = [];
     public List<Product> Products { get; set; } = [];
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
 }

@@ -73,7 +73,7 @@ External PostgreSQL (source)
 | Kind | Reference |
 | --- | --- |
 | Project | `HalalChain.Domain`, `HalalChain.Platform.Contracts` — and nothing else |
-| Package | `Microsoft.EntityFrameworkCore` 10.0.11, `Microsoft.EntityFrameworkCore.Relational` 10.0.11, `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.0, `Microsoft.Data.SqlClient` 6.0.1, `FluentValidation` 12.1.1 (+ DI extensions), `AutoMapper` 16.2.0, `Polly` 8.5.2, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Options`, `Microsoft.Extensions.Options.ConfigurationExtensions`, `Microsoft.Extensions.Logging.Abstractions` |
+| Package | `Microsoft.EntityFrameworkCore` 10.0.16, `Microsoft.EntityFrameworkCore.Relational` 10.0.16, `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.0, `Microsoft.Data.SqlClient` 6.0.1, `FluentValidation` 12.1.1 (+ DI extensions), `AutoMapper` 16.2.0, `Polly` 8.5.2, `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Options`, `Microsoft.Extensions.Options.ConfigurationExtensions`, `Microsoft.Extensions.Logging.Abstractions` |
 
 The project file states the intent explicitly: *"DataFlow is a leaf integration
 library: it must not drag in the API host, UI, or MCP, and it does not need

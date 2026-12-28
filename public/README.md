@@ -1,36 +1,19 @@
 # `public/`
 
-Static image assets served or embedded from the repository root.
+Static image assets served or embedded from the repository root. This directory is
+the **single source of truth** for the HalalChain brand assets; UI projects copy
+these files into their own `wwwroot/brand/` at build time (see
+`Directory.Build.targets` -> `CopyBrandAssets`).
 
-## Purpose
+## Contents
 
-Holds binary assets that are not compiled and not part of any build step. There
-is exactly one file.
-
-## Structure
-
-```
-public/
-└── HalalChain-Figlet.png    # ~47 KB wordmark, rendered from the HalalChain
-                             # name in a figlet-style ASCII font
-```
+- `HalalChain.ico` — multi-size favicon (ICO).
+- `HalalChain.png` — raster brand logo (PNG).
+- `HalalChain.svg` — vector brand logo (SVG).
 
 ## Usage
 
-This is a source asset, not a build artifact.
+- Favicon: `<link rel="icon" href="brand/HalalChain.ico" />` in each app's `_Layout.cshtml`.
+- Brand mark: `<img src="brand/HalalChain.svg" alt="HalalChain" />` (or `.png`).
 
-The Node CLI depends on `figlet` and can regenerate the equivalent ASCII
-banner; see [`HalalChain-Cli/src/lib/banner.ts`](../../HalalChain-Cli/README.md)
-and `npm run halalchain:cli`.
-
-To reference it from a Razor or Blazor page, either copy it into the relevant
-`wwwroot/` or serve it from here through the web host's static-file
-configuration. Neither UI project currently references this path — each ships its
-own assets under its own `wwwroot/`.
-
-## Notes / Limitations
-
-- `.dockerignore` and `.gitattributes` treat root binary files specially; check
-  both before adding another asset here.
-- Nothing in the build reads this directory, so adding files will not be picked
-  up automatically.
+Do not duplicate these binaries elsewhere; let the build copy them.

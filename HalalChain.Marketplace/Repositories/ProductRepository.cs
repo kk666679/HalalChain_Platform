@@ -124,9 +124,21 @@ public class ProductRepository : IProductRepository
     {
         try
         {
-            return await _context.Products
+            var products = _context.Products
                 .Include(p => p.Vendor)
-                .Include(p => p.Brand)
+                .Include(p => p.Brand);
+
+            if (_context.Database.IsSqlite())
+            {
+                var allProducts = await products.ToListAsync(ct);
+                return allProducts
+                    .OrderByDescending(p => p.UpdatedAt)
+                    .Skip(skip)
+                    .Take(take)
+                    .ToArray();
+            }
+
+            return await products
                 .OrderByDescending(p => p.UpdatedAt)
                 .Skip(skip)
                 .Take(take)
@@ -143,9 +155,21 @@ public class ProductRepository : IProductRepository
     {
         try
         {
-            return await _context.Products
+            var products = _context.Products
                 .Include(p => p.Vendor)
-                .Include(p => p.Brand)
+                .Include(p => p.Brand);
+
+            if (_context.Database.IsSqlite())
+            {
+                var allProducts = await products.ToListAsync(ct);
+                return allProducts
+                    .OrderByDescending(p => p.UpdatedAt)
+                    .Skip(skip)
+                    .Take(take)
+                    .ToArray();
+            }
+
+            return await products
                 .OrderByDescending(p => p.UpdatedAt)
                 .Skip(skip)
                 .Take(take)
@@ -162,9 +186,21 @@ public class ProductRepository : IProductRepository
     {
         try
         {
-            return await _context.Products
+            var products = _context.Products
                 .Include(p => p.Vendor)
-                .Include(p => p.Brand)
+                .Include(p => p.Brand);
+
+            if (_context.Database.IsSqlite())
+            {
+                var allProducts = await products.ToListAsync(ct);
+                return allProducts
+                    .OrderByDescending(p => p.UpdatedAt)
+                    .Skip(skip)
+                    .Take(take)
+                    .ToArray();
+            }
+
+            return await products
                 .OrderByDescending(p => p.UpdatedAt)
                 .Skip(skip)
                 .Take(take)
@@ -241,9 +277,21 @@ public class ProductRepository : IProductRepository
     {
         try
         {
-            return await _context.Products
+            var products = _context.Products
                 .Include(p => p.Vendor)
-                .Include(p => p.Brand)
+                .Include(p => p.Brand);
+
+            if (_context.Database.IsSqlite())
+            {
+                var allProducts = await products.ToListAsync(ct);
+                return allProducts
+                    .OrderByDescending(p => p.UpdatedAt)
+                    .Skip(skip)
+                    .Take(take)
+                    .ToArray();
+            }
+
+            return await products
                 .OrderByDescending(p => p.UpdatedAt)
                 .Skip(skip)
                 .Take(take)

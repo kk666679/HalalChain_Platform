@@ -1,4 +1,4 @@
-namespace HalalChain.Domain.Catalog;
+﻿namespace HalalChain.Domain.Catalog;
 
 /// <summary>
 /// A product brand. Brands are first-class so they can have their own page,
@@ -14,4 +14,5 @@ public sealed class Brand
     public string? CountryOfOrigin { get; set; }
     public string? WebsiteUrl { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
 }

@@ -1,11 +1,11 @@
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace HalalChain.Platform.Api.Modules.Halal;
 
 /// <summary>
-/// HTTP client for the Tawheed multi-agent verification system.
-/// Sends verification requests to the Tawheed API and processes agent results
-/// through the deterministic Policy Engine.
+/// HTTP client for the Tawheed evidence + Policy Engine service.
+/// Sends verification requests to Tawheed and maps the deterministic verdict response.
 /// </summary>
 public sealed class TawheedHttpClient : ITawheedClient
 {
@@ -29,17 +29,20 @@ public sealed class TawheedHttpClient : ITawheedClient
 
             var payload = new
             {
-                product_id = request.ProductId.ToString(),
-                product_title = request.ProductTitle,
-                description = request.Description,
-                ingredients = request.Ingredients,
-                certificate_number = request.CertificateNumber,
-                certification_body = request.CertificationBody,
                 jurisdiction = request.Jurisdiction,
-                policy_version = request.PolicyVersion
+                policy_version = request.PolicyVersion,
+                certificate_number = NullIfWhiteSpace(request.CertificateNumber),
+                certification_body = NullIfWhiteSpace(request.CertificationBody),
+                ingredients = request.Ingredients.Length == 0 ? null : string.Join(", ", request.Ingredients),
+                documents = string.IsNullOrWhiteSpace(request.Description)
+                    ? null
+                    : new[] { request.Description }
             };
 
-            var response = await _http.PostAsJsonAsync("/api/v1/verify", payload, ct);
+            var response = await _http.PostAsJsonAsync(
+                $"/v1/products/{Uri.EscapeDataString(request.ProductId.ToString())}/verify",
+                payload,
+                ct);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -53,25 +56,28 @@ public sealed class TawheedHttpClient : ITawheedClient
                 };
             }
 
-            var result = await response.Content.ReadFromJsonAsync<TawheedApiResponse>(cancellationToken: ct);
+            var envelope = await response.Content.ReadFromJsonAsync<TawheedVerifyEnvelope>(cancellationToken: ct);
+            var result = envelope?.Result;
+            if (result is null)
+            {
+                return new TawheedVerificationResult
+                {
+                    Success = false,
+                    Status = "Failed",
+                    ErrorMessage = "Tawheed response did not include a result payload."
+                };
+            }
 
             return new TawheedVerificationResult
             {
                 Success = true,
-                Status = result?.Status ?? "Completed",
-                ComplianceStatus = result?.ComplianceStatus,
-                RiskScore = result?.RiskScore ?? 0,
-                ReasonCodes = result?.ReasonCodes ?? [],
-                MissingEvidence = result?.MissingEvidence ?? [],
-                RequiresHumanReview = result?.RequiresHumanReview ?? false,
-                AgentResults = result?.Agents?.Select(a => new TawheedAgentResult
-                {
-                    AgentType = a.Type ?? "",
-                    Status = a.Status ?? "",
-                    Confidence = a.Confidence,
-                    EvidenceTypes = a.EvidenceTypes ?? [],
-                    Summary = a.Summary
-                }).ToArray() ?? []
+                Status = "Completed",
+                ComplianceStatus = result.Status,
+                RiskScore = result.Risk?.OverallRisk ?? 0,
+                ReasonCodes = result.ReasonCodes ?? [],
+                MissingEvidence = result.MissingEvidence ?? [],
+                RequiresHumanReview = result.RequiresHumanReview,
+                AgentResults = MapEvidenceSignals(result.Verification)
             };
         }
         catch (HttpRequestException ex)
@@ -96,23 +102,67 @@ public sealed class TawheedHttpClient : ITawheedClient
         }
     }
 
-    private sealed class TawheedApiResponse
+    private static TawheedAgentResult[] MapEvidenceSignals(TawheedEvidenceSignals? verification)
     {
-        public string? Status { get; set; }
-        public string? ComplianceStatus { get; set; }
-        public double RiskScore { get; set; }
-        public string[]? ReasonCodes { get; set; }
-        public string[]? MissingEvidence { get; set; }
-        public bool RequiresHumanReview { get; set; }
-        public AgentResponse[]? Agents { get; set; }
+        if (verification is null) return [];
+
+        return
+        [
+            CreateAgentResult("certificate", verification.CertificateVerification),
+            CreateAgentResult("ingredient", verification.IngredientVerification),
+            CreateAgentResult("supplier", verification.SupplierVerification),
+            CreateAgentResult("document", verification.DocumentCompleteness, verification.Traceability),
+        ];
     }
 
-    private sealed class AgentResponse
+    private static TawheedAgentResult CreateAgentResult(string agentType, double confidence, double? secondary = null)
     {
-        public string? Type { get; set; }
+        var summary = secondary is null
+            ? $"{agentType} evidence score: {confidence:0.###}"
+            : $"{agentType} evidence score: {confidence:0.###}, traceability: {secondary.Value:0.###}";
+        return new TawheedAgentResult
+        {
+            AgentType = agentType,
+            Status = "completed",
+            Confidence = confidence,
+            EvidenceTypes = [agentType],
+            Summary = summary
+        };
+    }
+
+    private static string? NullIfWhiteSpace(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value;
+
+    private sealed class TawheedVerifyEnvelope
+    {
+        public TawheedVerificationApiResult? Result { get; set; }
+    }
+
+    private sealed class TawheedVerificationApiResult
+    {
         public string? Status { get; set; }
-        public double Confidence { get; set; }
-        public string[]? EvidenceTypes { get; set; }
-        public string? Summary { get; set; }
+        public TawheedEvidenceSignals? Verification { get; set; }
+        public TawheedRiskSignals? Risk { get; set; }
+        public string[]? MissingEvidence { get; set; }
+        public string[]? ReasonCodes { get; set; }
+        public bool RequiresHumanReview { get; set; }
+        public string? PolicyVersion { get; set; }
+        public string? Jurisdiction { get; set; }
+        public DateTimeOffset? VerifiedAt { get; set; }
+        public JsonElement? ProductId { get; set; }
+    }
+
+    private sealed class TawheedEvidenceSignals
+    {
+        public double IngredientVerification { get; set; }
+        public double SupplierVerification { get; set; }
+        public double CertificateVerification { get; set; }
+        public double Traceability { get; set; }
+        public double DocumentCompleteness { get; set; }
+    }
+
+    private sealed class TawheedRiskSignals
+    {
+        public double OverallRisk { get; set; }
     }
 }

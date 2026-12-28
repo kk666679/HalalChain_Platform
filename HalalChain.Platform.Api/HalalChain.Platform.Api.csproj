@@ -4,21 +4,25 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="16.2.0" />
-    <PackageReference Include="Radzen.Blazor" Version="11.3.2" GeneratePathProperty="true" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.11" />
+    <PackageReference Include="AutoMapper" Version="17.0.0" />
+    <PackageReference Include="Radzen.Blazor" Version="13.8.2" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning" Version="5.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Versioning.ApiExplorer" Version="5.1.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.11" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11" />
-    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="10.0.11" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.11" />
-    <PackageReference Include="Nethereum.Web3" Version="6.1.0" />
-    <PackageReference Include="Npgsql" Version="10.0.3" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-    <PackageReference Include="StackExchange.Redis" Version="3.1.31" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
-    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.1" />
+    <PackageReference Include="Nethereum.Web3" Version="7.1.0" />
+    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageReference Include="StackExchange.Redis" Version="3.6.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,8 +40,8 @@
     <!-- Existing Radzen page generation (API reference) -->
     <GeneratorProject>$(MSBuildThisFileDirectory)Radzen.Blazor.Api.Generator.csproj</GeneratorProject>
     <GeneratedPagesDir>$(MSBuildThisFileDirectory)Generated\Pages</GeneratedPagesDir>
-    <RadzenBlazorDll>$(PkgRadzen_Blazor)/lib/net10.0/Radzen.Blazor.dll</RadzenBlazorDll>
-    <RadzenBlazorXml>$(PkgRadzen_Blazor)/lib/net10.0/Radzen.Blazor.xml</RadzenBlazorXml>
+    <RadzenBlazorDll>$(PkgRadzen_Blazor)/lib/net11.0/Radzen.Blazor.dll</RadzenBlazorDll>
+    <RadzenBlazorXml>$(PkgRadzen_Blazor)/lib/net11.0/Radzen.Blazor.xml</RadzenBlazorXml>
 
     <!-- New: Admin CRUD page generation from OpenAPI -->
     <GenerateApiPages Condition="'$(GenerateApiPages)' == ''">false</GenerateApiPages>
@@ -46,35 +50,21 @@
   </PropertyGroup>
 
   <!-- Existing Radzen API reference generation -->
-  <Target Name="GenerateRadzenApiPages" BeforeTargets="ResolveProjectStaticWebAssets;AssignTargetPaths"
-          Inputs="$(RadzenBlazorDll)"
-          Outputs="$(GeneratedPagesDir)\ApiIndex.razor"
-          Condition="Exists('$(RadzenBlazorDll)') AND '$(GenerateApiPages)' == 'true'">
+  <Target Name="GenerateRadzenApiPages" BeforeTargets="ResolveProjectStaticWebAssets;AssignTargetPaths" Inputs="$(RadzenBlazorDll)" Outputs="$(GeneratedPagesDir)\ApiIndex.razor" Condition="Exists('$(RadzenBlazorDll)') AND '$(GenerateApiPages)' == 'true'">
     <Message Text="Generating API reference pages..." Importance="high" />
     <MakeDir Directories="$(GeneratedPagesDir)" />
-    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -- &quot;$(RadzenBlazorDll)&quot; &quot;$(RadzenBlazorXml)&quot; &quot;$(GeneratedPagesDir)&quot;"
-          ContinueOnError="false" />
+    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -- &quot;$(RadzenBlazorDll)&quot; &quot;$(RadzenBlazorXml)&quot; &quot;$(GeneratedPagesDir)&quot;" ContinueOnError="false" />
     <Message Text="API reference pages generated in $(GeneratedPagesDir)" Importance="high" />
   </Target>
 
   <!-- New: OpenAPI spec + admin CRUD page generation -->
-  <Target Name="GenerateOpenApiSpec"
-          Condition="'$(GenerateApiPages)' == 'true'"
-          BeforeTargets="BuildAdminPages">
+  <Target Name="GenerateOpenApiSpec" Condition="'$(GenerateApiPages)' == 'true'" BeforeTargets="BuildAdminPages">
     <Message Text="Generating OpenAPI v1 spec..." Importance="high" />
-    <Exec Command="dotnet swagger tofile --output obj/openapi/v1.json &quot;$(TargetPath)&quot; v1 --validate"
-          WorkingDirectory="$(MSBuildProjectDirectory)"
-          ContinueOnError="false" />
+    <Exec Command="dotnet swagger tofile --output obj/openapi/v1.json &quot;$(TargetPath)&quot; v1 --validate" WorkingDirectory="$(MSBuildProjectDirectory)" ContinueOnError="false" />
   </Target>
 
-  <Target Name="BuildAdminPages"
-          AfterTargets="Build"
-          BeforeTargets="AfterBuild"
-          Condition="'$(GenerateApiPages)' == 'true'"
-          DependsOnTargets="GenerateOpenApiSpec">
+  <Target Name="BuildAdminPages" AfterTargets="Build" BeforeTargets="AfterBuild" Condition="'$(GenerateApiPages)' == 'true'" DependsOnTargets="GenerateOpenApiSpec">
     <Message Text="Generating admin CRUD pages from OpenAPI..." Importance="high" />
-    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -- --generate --config &quot;$(GeneratorConfigPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot;"
-          WorkingDirectory="$(MSBuildProjectDirectory)"
-          ContinueOnError="false" />
+    <Exec Command="dotnet run --project &quot;$(GeneratorProject)&quot; -- --generate --config &quot;$(GeneratorConfigPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot;" WorkingDirectory="$(MSBuildProjectDirectory)" ContinueOnError="false" />
   </Target>
 </Project>

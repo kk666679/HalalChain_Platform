@@ -73,6 +73,7 @@ public sealed class HalalChainDbContext : DbContext
              .WithMany(c => c.Children)
              .HasForeignKey(c => c.ParentId)
              .OnDelete(DeleteBehavior.Restrict);
+            e.Property(c => c.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(36);
         });
 
         // ── Vendor ────────────────────────────────────────────────────
@@ -80,6 +81,7 @@ public sealed class HalalChainDbContext : DbContext
         {
             e.HasKey(v => v.Id);
             e.HasIndex(v => v.Slug).IsUnique();
+            e.Property(v => v.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(36);
         });
 
         // ── Product (with new taxonomy FK + JSONB profile) ───────────
@@ -105,6 +107,7 @@ public sealed class HalalChainDbContext : DbContext
              .HasForeignKey(p => p.BrandId)
              .OnDelete(DeleteBehavior.SetNull);
             e.Property(p => p.Price).HasPrecision(18, 2);
+            e.Property(p => p.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(36);
             // HalalProfile is a structured record. On PostgreSQL we use the
             // native jsonb column type (GIN-indexable). On SQLite we store it
             // as a JSON string via a value converter — the C# API is identical.
@@ -219,6 +222,7 @@ public sealed class HalalChainDbContext : DbContext
         {
             e.HasKey(c => c.Id);
             e.HasIndex(c => c.CertificateNumber).IsUnique();
+            e.Property(c => c.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(36);
             e.HasOne<Product>()
              .WithMany(p => p.Certificates)
              .HasForeignKey(c => c.ProductId)
@@ -229,6 +233,7 @@ public sealed class HalalChainDbContext : DbContext
         modelBuilder.Entity<Domain.Halal.HalalVerification>(e =>
         {
             e.HasKey(v => v.Id);
+            e.Property(v => v.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(36);
             e.HasOne<Product>()
              .WithMany(p => p.Verifications)
              .HasForeignKey(v => v.ProductId)

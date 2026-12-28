@@ -10,20 +10,34 @@ public sealed class AuthorizationBehavior<TRequest, TResponse>(IAuthorizationSer
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
-        if (httpContextAccessor.HttpContext is null)
-            return await next();
-
         var authorizeAttribute = typeof(TRequest).GetCustomAttributes(typeof(IAuthorizeData), true).FirstOrDefault() as IAuthorizeData;
         if (authorizeAttribute is null)
             return await next();
 
-        var policyName = authorizeAttribute.Policy ?? authorizeAttribute.Roles ?? authorizeAttribute.AuthenticationSchemes;
-        if (string.IsNullOrEmpty(policyName))
-            return await next();
+        var httpContext = httpContextAccessor.HttpContext;
+        if (httpContext?.User.Identity?.IsAuthenticated != true)
+            throw new ForbiddenException("Authentication is required to perform this action.");
 
-        var authorizationResult = await authorizationService.AuthorizeAsync(httpContextAccessor.HttpContext.User, request, policyName);
-        if (!authorizationResult.Succeeded)
+        var policyName = authorizeAttribute.Policy;
+        if (!string.IsNullOrWhiteSpace(policyName))
+        {
+            var authorizationResult = await authorizationService.AuthorizeAsync(httpContext.User, request, policyName);
+            if (!authorizationResult.Succeeded)
+                throw new ForbiddenException("You are not authorized to perform this action.");
+        }
+
+        var roles = authorizeAttribute.Roles?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (roles is { Length: > 0 } && !roles.Any(httpContext.User.IsInRole))
             throw new ForbiddenException("You are not authorized to perform this action.");
+
+        if (!string.IsNullOrWhiteSpace(authorizeAttribute.AuthenticationSchemes))
+        {
+            var schemes = authorizeAttribute.AuthenticationSchemes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var schemeAuthenticated = schemes.Any(scheme =>
+                string.Equals(httpContext.User.Identity?.AuthenticationType, scheme, StringComparison.OrdinalIgnoreCase));
+            if (!schemeAuthenticated)
+                throw new ForbiddenException("You are not authorized to perform this action.");
+        }
 
         return await next();
     }

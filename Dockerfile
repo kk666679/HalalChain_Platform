@@ -1,11 +1,11 @@
 # HalalChain Platform API image.
 
 # The .NET 10 SDK and ASP.NET runtime use *different* patch versions:
-# the SDK 10.0.200 ships with the ASP.NET runtime 10.0.11. Pin both
+# the SDK 11.0.101 ships with the ASP.NET runtime 11.0.1. Pin both
 # explicitly so a future SDK release cannot silently change the runtime
 # version.
-ARG DOTNET_SDK_VERSION=10.0.200
-ARG DOTNET_RUNTIME_VERSION=10.0.11
+ARG DOTNET_SDK_VERSION=11.0.101
+ARG DOTNET_RUNTIME_VERSION=11.0.1
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_RUNTIME_VERSION} AS base
 WORKDIR /app
 EXPOSE 8080

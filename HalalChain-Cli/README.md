@@ -30,7 +30,7 @@ verified against the FastAPI sources, not guessed:
 | local-models | `http://localhost:8080` | `local` |
 | agents (evidence collection) | `http://localhost:8081` | `agents` |
 | Platform API / Marketplace / Web | `:5001` / `:5201` / `:5200` | `server status`, `env check` |
-| MCP server | `http://localhost:5002/mcp` | `agent` |
+| MCP server | configured `mcp.url` (HTTP MCP endpoint) | `agent` |
 
 Start the stack with `docker compose up --build`.
 

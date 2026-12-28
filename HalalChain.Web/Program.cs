@@ -2,6 +2,7 @@ using HalalChain.AppServices;
 using HalalChain.Localization;
 using HalalChain.Realtime;
 using HalalChain.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 using HalalChain.Web.Infrastructure;
 using HalalChain.Platform.Contracts.Auth;
 using HalalChain.Platform.Http.Abstractions;
@@ -20,8 +21,12 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-        builder.Services.AddRazorPages();
-        builder.Services.AddServerSideBlazor();
+builder.Services.AddRazorPages();
+builder.Services.AddServerSideBlazor();
+builder.Services.AddMemoryCache();
+        builder.Services.AddAuthorization();
+        builder.Services.AddScoped<AuthenticationStateProvider, PlatformAuthenticationStateProvider>();
+        builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSignalR();
         builder.Services.AddHealthChecks();
         builder.Services.AddHttpContextAccessor();
@@ -32,11 +37,6 @@ public class Program
 
         var platformApiBaseUrl = builder.Configuration["PlatformApi:BaseUrl"]
             ?? throw new InvalidOperationException("Missing PlatformApi:BaseUrl configuration. Set it in appsettings or environment variables.");
-
-        // Mock data services are off by default. Set "MockData": "Enabled" = true
-        // in appsettings/environment variables to fall back to the in-memory
-        // demo data sources for pages that still depend on them.
-        var mockDataEnabled = builder.Configuration.GetValue<string>("MockData:Enabled") == "true";
 
         // IPFS uploads from the Web app go through the platform API, not
         // through a fake Guid-based "ipfs://" generator. The named client is
@@ -88,24 +88,14 @@ public class Program
         builder.Services.AddScoped<HalalChain.Navigation.IPermissionNavigationFilter, HalalChain.Navigation.PermissionNavigationFilter>();
         builder.Services.AddScoped<HalalChain.Navigation.NavigationService>();
 
-        // Demo / mock services. These are only registered when MockData:Enabled=true.
-        // The default off-mode is the real API path. The historical
-        // MockData.* implementations were in a separate namespace that
-        // has since been deleted; the existing IProductService /
-        // ICategoryService / etc. registrations (below) act as the
-        // canonical demo data sources.
-        if (mockDataEnabled)
-        {
-            // MockData namespace intentionally not referenced; the
-            // production registrations below are reused as the demo
-            // path. This keeps a single source of truth and prevents
-            // drift between the demo data and the real one.
-        }
-        else
-        {
-            builder.Services.AddSingleton<IAppNotificationService, AppNotificationService>();
-            builder.Services.AddSingleton<AppNotificationService>();
-        }
+        // Notification bus used by WebApiNotifier and UI components.
+        builder.Services.AddSingleton<IAppNotificationService, AppNotificationService>();
+
+        // Demo in-memory services used by a small set of legacy/demo pages.
+        // Registered unconditionally so injected pages resolve; replace with
+        // Platform API-backed implementations as those pages are migrated.
+        builder.Services.AddSingleton<IProductService, ProductService>();
+        builder.Services.AddSingleton<IAdminService, AdminService>();
 
         var supportedCultures = SupportedCultures.All
             .Select(c => new CultureInfo(c.Id))
@@ -127,9 +117,10 @@ public class Program
 
         var app = builder.Build();
         if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/Error"); app.UseHsts(); app.UseHttpsRedirection(); }
-        app.UseStaticFiles();
-        app.UseRequestLocalization();
+app.UseStaticFiles();
+app.UseRequestLocalization();
         app.UseRouting();
+        app.UseAuthentication();
         app.UseAuthorization();
         app.MapRazorPages();
         app.MapBlazorHub();

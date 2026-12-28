@@ -1,5 +1,6 @@
 using HalalChain.Marketplace.Realtime;
 using HalalChain.Marketplace.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 using HalalChain.Marketplace.Services.Wishlist;
 using HalalChain.Marketplace.State;
 using HalalChain.Marketplace.State.Cart;
@@ -29,6 +30,9 @@ public class Program
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddRazorPages();
         builder.Services.AddServerSideBlazor();
+        builder.Services.AddAuthorization();
+        builder.Services.AddScoped<AuthenticationStateProvider, PlatformAuthenticationStateProvider>();
+        builder.Services.AddCascadingAuthenticationState();
         builder.Services.AddSignalR();
         builder.Services.AddHealthChecks();
         builder.Services.AddHttpContextAccessor();
@@ -160,21 +164,95 @@ builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(MappingProfile).Assembl
 
         var app = builder.Build();
 
-        // ── Apply pending EF Core migrations ─────────────────────────────────
+        // ── Apply pending EF Core migrations / ensure schema ─────────────────
         using (var scope = app.Services.CreateScope())
         {
-            // Dashboard database (SQLite)
-            var dashboardDb = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-            if (dashboardDb.Database.IsRelational())
+            static async Task<bool> HasUserTablesAsync(DbContext db)
             {
-                await dashboardDb.Database.MigrateAsync();
+                var connection = db.Database.GetDbConnection();
+                var shouldClose = connection.State != System.Data.ConnectionState.Open;
+                if (shouldClose) await connection.OpenAsync();
+                try
+                {
+                    using var command = connection.CreateCommand();
+                    command.CommandText = db.Database.IsSqlite()
+                        ? "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '__EF%';"
+                        : "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> '__EFMigrationsHistory';";
+                    var count = Convert.ToInt32(await command.ExecuteScalarAsync());
+                    return count > 0;
+                }
+                finally
+                {
+                    if (shouldClose) await connection.CloseAsync();
+                }
             }
 
-            // Platform database (PostgreSQL) - Ensure schema and tables exist
-            var platformDb = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
-            if (platformDb.Database.IsRelational())
+            static async Task EnsureSqliteSchemaAsync(DbContext db, bool useMigrations)
             {
-                await platformDb.Database.MigrateAsync();
+                if (!db.Database.IsRelational()) return;
+
+                var migrations = db.Database.GetMigrations().ToList();
+                if (useMigrations && migrations.Count > 0)
+                {
+                    var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
+                    if (applied.Count == 0 && await HasUserTablesAsync(db))
+                    {
+                        // Pre-migration local dev DB: rebuild to a known-good schema.
+                        await db.Database.EnsureDeletedAsync();
+                    }
+
+                    await db.Database.MigrateAsync();
+                    return;
+                }
+
+                var created = await db.Database.EnsureCreatedAsync();
+                if (created) return;
+
+                if (!await HasUserTablesAsync(db))
+                {
+                    await db.Database.EnsureDeletedAsync();
+                    await db.Database.EnsureCreatedAsync();
+                }
+            }
+
+            static async Task EnsurePostgresSchemaAsync(DbContext db)
+            {
+                if (!db.Database.IsRelational()) return;
+
+                var migrations = db.Database.GetMigrations().ToList();
+                if (migrations.Count > 0)
+                {
+                    var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+                    if (pending.Count == 0) return;
+
+                    var applied = (await db.Database.GetAppliedMigrationsAsync()).ToList();
+                    if (applied.Count == 0 && await HasUserTablesAsync(db))
+                    {
+                        throw new InvalidOperationException(
+                            $"Database '{db.GetType().Name}' has existing tables but no EF migration history. " +
+                            "Baseline the initial migration or recreate the database before startup.");
+                    }
+
+                    await db.Database.MigrateAsync();
+                    return;
+                }
+
+                // No migrations: create schema idempotently for fresh dev DBs.
+                await db.Database.EnsureCreatedAsync();
+            }
+
+            var dashboardDb = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await EnsureSqliteSchemaAsync(dashboardDb, useMigrations: true);
+
+            var platformDb = scope.ServiceProvider.GetRequiredService<PlatformDbContext>();
+            if (platformDb.Database.IsNpgsql())
+            {
+                await EnsurePostgresSchemaAsync(platformDb);
+            }
+            else
+            {
+                // Platform migrations are generated for PostgreSQL; SQLite dev fallback uses EnsureCreated.
+                await EnsureSqliteSchemaAsync(platformDb, useMigrations: false);
             }
         }
 
@@ -187,6 +265,7 @@ builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(MappingProfile).Assembl
         app.UseStaticFiles();
         app.UseRequestLocalization();
         app.UseRouting();
+        app.UseAuthentication();
         app.UseAuthorization();
         app.MapRazorPages();
         app.MapBlazorHub();
@@ -204,3 +283,4 @@ builder.Services.AddAutoMapper(cfg => cfg.AddMaps(typeof(MappingProfile).Assembl
         await app.RunAsync();
     }
 }
+

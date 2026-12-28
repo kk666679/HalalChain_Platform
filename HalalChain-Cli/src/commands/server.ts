@@ -73,8 +73,9 @@ export function createServerCommand(): Command {
       console.log(chalk.cyan('  docker compose up --build'))
       console.log(
         chalk.dim(
-          '\n  Platform API 5001 · Marketplace 5201 · Customer UI 5200 · MCP 5002\n' +
-            '  AI Gateway 7071 · Policy Engine 8000 · Local Models 8080 · Agents 8081\n'
+          '\n  Platform API 5001 · Marketplace 5201 · Customer UI 5200\n' +
+            '  AI Gateway 7071 · Policy Engine 8000 · Local Models 8080 · Agents 8081\n' +
+            '  MCP: HalalChain.Mcp is a stdio server (no HTTP port in compose)\n'
         )
       )
       console.log(chalk.bold('\n  Or run one Python service directly\n'))

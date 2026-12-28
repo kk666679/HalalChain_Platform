@@ -27,8 +27,8 @@ export async function getMCPClient(options: MCPOptions = {}): Promise<MCPClient>
   if (!url) {
     throw new Error(
       'No MCP endpoint configured. Run `halalchain config set mcp.url <url>` ' +
-        '(the platform MCP server listens on http://localhost:5002/mcp) or export ' +
-        'HALALCHAIN_MCP_URL.'
+        'or export HALALCHAIN_MCP_URL. This repo ships HalalChain.Mcp as a stdio server; ' +
+        '`halalchain agent` requires an MCP endpoint reachable over HTTP.'
     )
   }
 

@@ -3,8 +3,8 @@
 // class (`dark-theme`) and a `data-theme` attribute so CSS can target
 // either: `.dark-theme .x` AND `[data-theme="dark"] .x`.
 window.getStoredTheme = () => {
-    try { return localStorage.getItem('theme') || 'light'; }
-    catch { return 'light'; }
+    try { return localStorage.getItem('theme') || 'dark'; }
+    catch { return 'dark'; }
 };
 window.storeTheme = (theme) => {
     try { localStorage.setItem('theme', theme); } catch { /* ignore */ }

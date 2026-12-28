@@ -47,7 +47,7 @@ HalalChain.Web/
 ├── Program.cs
 ├── appsettings.json
 ├── dashboard.html
-└── Dockerfile                   # Container build (mcr.microsoft.com/dotnet/aspnet:10.0.11)
+└── Dockerfile                   # Container build (mcr.microsoft.com/dotnet/aspnet:11.0.1)
 ```
 
 `Services/` holds the application services the UI depends on — `PlatformApiClient`,

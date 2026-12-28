@@ -10,5 +10,6 @@ public sealed class Order
     public string? ShippingAddress { get; set; }
     public string? PaymentToken { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
     public List<VendorOrder> VendorOrders { get; set; } = [];
 }

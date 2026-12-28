@@ -5,6 +5,7 @@ using HalalChain.Platform.Contracts.Commerce.Requests;
 using HalalChain.Platform.Contracts.Halal.Dto;
 using HalalChain.Platform.Contracts.Halal.Requests;
 using HalalChain.Platform.Contracts.Vendors.Dto;
+using HalalChain.Platform.Contracts.Vendors.Requests;
 using HalalChain.Platform.Contracts.Catalog.Requests;
 using HalalChain.Platform.Http.Models;
 using Microsoft.Extensions.Logging;
@@ -170,6 +171,27 @@ public sealed class PlatformApiClient : IPlatformApiClient
     {
         var result = await _sender.GetAsync<VendorDto?>($"{Base}/vendors/{id}", ct);
         LogIfFailure(nameof(GetVendorByIdAsync), result);
+        return result;
+    }
+
+    public async Task<ApiResult<VendorDto?>> RegisterVendorAsync(RegisterVendorRequest request, CancellationToken ct = default)
+    {
+        var result = await _sender.PostAsync<VendorDto?>($"{Base}/vendors", request, ct);
+        LogIfFailure(nameof(RegisterVendorAsync), result);
+        return result;
+    }
+
+    public async Task<ApiResult<VendorDto?>> UpdateVendorAsync(Guid id, UpdateVendorRequest request, CancellationToken ct = default)
+    {
+        var result = await _sender.PutAsync<VendorDto?>($"{Base}/vendors/{id}", request, ct);
+        LogIfFailure(nameof(UpdateVendorAsync), result);
+        return result;
+    }
+
+    public async Task<ApiResult<bool>> DeleteVendorAsync(Guid id, CancellationToken ct = default)
+    {
+        var result = await _sender.DeleteAsync($"{Base}/vendors/{id}", ct);
+        LogIfFailure(nameof(DeleteVendorAsync), result);
         return result;
     }
 

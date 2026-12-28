@@ -47,7 +47,9 @@ public static class DashboardServiceCollectionExtensions
         }
         else
         {
-            // Use in-memory cache as fallback
+            // Use in-memory distributed cache as fallback so IDistributedCache is always available
+            services.AddDistributedMemoryCache();
+            // Also register IMemoryCache for runtime cache
             services.AddMemoryCache();
         }
 

@@ -1,5 +1,6 @@
 # ─── Node ────────────────────────────────────────────────────────────────────
 node_modules/
+*/node_modules
 dist/
 *.tsbuildinfo
 .pnpm-store/
@@ -64,6 +65,8 @@ HalalChain-Cli/sandbox/
 !.autoclaw/tawheed/**
 !.autoclaw/tenants/
 !.autoclaw/tenants/**
+.autoclaw/*
+.cursor/*
 
 # ─── Alertmanager secrets ────────────────────────────────────────────────────
 # Written by infrastructure/scripts/write-alertmanager-secrets.py from the
@@ -75,3 +78,12 @@ infrastructure/alertmanager/secrets/*
 .run/
 .aspnet/
 halalchain.db
+
+# Generated brand assets (copied from public/ by CopyBrandAssets target)
+**/wwwroot/brand/
+
+.cline/*
+.clinerules/*
+.cline_inbox/*
+
+HalalChain-Cli/test/*

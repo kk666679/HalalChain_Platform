@@ -91,7 +91,7 @@ Response DTO
 | Kind | Reference |
 | --- | --- |
 | Project | `HalalChain.Domain`, `HalalChain.Platform.Contracts` |
-| Package | `MediatR` 14.2.0, `FluentValidation` 12.1.1, `FluentValidation.DependencyInjectionExtensions` 12.1.1, `AutoMapper` 16.2.0, `Microsoft.EntityFrameworkCore` 10.0.11 |
+| Package | `MediatR` 14.2.0, `FluentValidation` 12.1.1, `FluentValidation.DependencyInjectionExtensions` 12.1.1, `AutoMapper` 16.2.0, `Microsoft.EntityFrameworkCore` 10.0.16 |
 | Framework | `Microsoft.AspNetCore.App` |
 
 Deliberately *not* referenced: `HalalChain.Platform.Api`, `HalalChain.Platform.Http`,

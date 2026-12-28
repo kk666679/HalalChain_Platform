@@ -8,6 +8,7 @@ public sealed class Vendor
     public string Status { get; set; } = "Pending"; // Pending, Active, Suspended
     public string? Country { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
     public List<Catalog.Product> Products { get; set; } = [];
     public List<Commerce.VendorOrder> VendorOrders { get; set; } = [];
 }

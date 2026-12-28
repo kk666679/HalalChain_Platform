@@ -1469,9 +1469,9 @@ The current tree, as of this consolidation:
 ```text
 .
 ├── AGENTS.md                     # Contributor/build guide
-├── HalalChain.Platform.sln      # 18 .NET projects
+├── HalalChain.Platform.sln      # 19 .NET projects
 ├── Directory.Build.props        # Shared .NET defaults (net10.0, nullable, implicit usings)
-├── global.json                  # Pins the .NET SDK (10.0.200, latestFeature roll-forward)
+├── global.json                  # Pins the .NET SDK (10.0.405, latestFeature roll-forward)
 ├── docker-compose.yml           # Full local stack
 ├── service-manifest.yaml        # Canonical service inventory and ports
 ├── Modelfile                    # Local assistant system prompt for Ollama/OpenClaw

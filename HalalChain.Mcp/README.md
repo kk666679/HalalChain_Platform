@@ -84,7 +84,7 @@ solution; it does not participate in the platform's state.
 
 ## Requirements
 
-- .NET SDK 10.0.200 or later (see `global.json`).
+- .NET SDK 10.0.405 or later (see `global.json`).
 - No database, no message broker, and no running container is required. The
   scans are filesystem reads; only `halalchain_health` needs the stack up.
 

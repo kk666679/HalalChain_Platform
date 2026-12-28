@@ -4,7 +4,7 @@ This file documents how to build, test, and operate the HalalChain platform.
 
 ## Stack
 
-- .NET 10 (SDK pinned in `global.json` to `10.0.200` with `rollForward: latestFeature`).
+- .NET 10 (SDK pinned in `global.json` to `10.0.405` with `rollForward: latestFeature`).
 - Python 3.11+ (FastAPI services in `.halalchain/`).
 - Node ≥22 (CLI under `HalalChain-Cli/`; root `package.json` defines an npm workspace).
 - Solidity via Foundry (in `HalalChain.Platform.Contracts/contracts/`).
@@ -12,7 +12,7 @@ This file documents how to build, test, and operate the HalalChain platform.
 
 ## Solution layout
 
-The main solution currently contains **18 .NET projects**, including the MCP test project and supporting domain/application layers used across the platform:
+The main solution currently contains **19 .NET projects**, including the MCP test project and supporting domain/application layers used across the platform:
 
 | Project                              | Type                | Role                                  |
 |--------------------------------------|---------------------|---------------------------------------|

@@ -66,6 +66,9 @@ public interface IVendorOrderRepository
     /// <summary>Get all vendor orders for a specific vendor.</summary>
     Task<IEnumerable<VendorOrder>> GetByVendorAsync(Guid vendorId, int skip = 0, int take = 50, CancellationToken ct = default);
 
+    /// <summary>Get a vendor's orders by status, scoped to that vendor.</summary>
+    Task<IEnumerable<VendorOrder>> GetByVendorAndStatusAsync(Guid vendorId, string status, int skip = 0, int take = 50, CancellationToken ct = default);
+
     /// <summary>Get vendor orders by status (Pending, Paid, Shipped, etc.).</summary>
     Task<IEnumerable<VendorOrder>> GetByStatusAsync(string status, int skip = 0, int take = 50, CancellationToken ct = default);
 
@@ -77,6 +80,9 @@ public interface IVendorOrderRepository
 
     /// <summary>Get vendor order count.</summary>
     Task<int> GetCountAsync(CancellationToken ct = default);
+
+    /// <summary>Get the order count for a single vendor, optionally by status.</summary>
+    Task<int> GetCountByVendorAsync(Guid vendorId, string? status = null, CancellationToken ct = default);
 
     /// <summary>Save a new vendor order.</summary>
     Task AddAsync(VendorOrder vendorOrder, CancellationToken ct = default);

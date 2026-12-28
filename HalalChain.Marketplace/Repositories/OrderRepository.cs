@@ -290,6 +290,7 @@ public class VendorOrderRepository : IVendorOrderRepository
             return await _context.VendorOrders
                 .Where(vo => vo.VendorId == vendorId)
                 .Include(vo => vo.Items)
+                .Include(vo => vo.Order)
                 .OrderByDescending(vo => vo.CreatedAt)
                 .Skip(skip)
                 .Take(take)
@@ -298,6 +299,26 @@ public class VendorOrderRepository : IVendorOrderRepository
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving vendor orders for vendor: {VendorId}", vendorId);
+            throw;
+        }
+    }
+
+    public async Task<IEnumerable<VendorOrder>> GetByVendorAndStatusAsync(Guid vendorId, string status, int skip = 0, int take = 50, CancellationToken ct = default)
+    {
+        try
+        {
+            return await _context.VendorOrders
+                .Where(vo => vo.VendorId == vendorId && vo.Status == status)
+                .Include(vo => vo.Items)
+                .Include(vo => vo.Order)
+                .OrderByDescending(vo => vo.CreatedAt)
+                .Skip(skip)
+                .Take(take)
+                .ToListAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error retrieving vendor orders by status for vendor {VendorId}", vendorId);
             throw;
         }
     }
@@ -366,6 +387,23 @@ public class VendorOrderRepository : IVendorOrderRepository
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error counting vendor orders");
+            throw;
+        }
+    }
+
+    public async Task<int> GetCountByVendorAsync(Guid vendorId, string? status = null, CancellationToken ct = default)
+    {
+        try
+        {
+            var query = _context.VendorOrders.Where(vo => vo.VendorId == vendorId);
+            if (!string.IsNullOrWhiteSpace(status))
+                query = query.Where(vo => vo.Status == status);
+
+            return await query.CountAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error counting vendor orders for vendor {VendorId}", vendorId);
             throw;
         }
     }

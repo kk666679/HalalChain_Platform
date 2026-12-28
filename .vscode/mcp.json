@@ -1,11 +1,15 @@
-{
+﻿{
   "servers": {
     "halalchain": {
       "type": "stdio",
-      "command": "c:/Users/kurni/OneDrive/Desktop/waklu-keewak/HalalChain.Mcp/bin/Release/net10.0/HalalChain.Mcp.exe",
-      "args": [],
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "HalalChain.Mcp/HalalChain.Mcp.csproj"
+      ],
       "env": {
-        "HALALCHAIN_SOLUTION_ROOT": "c:/Users/kurni/OneDrive/Desktop/waklu-keewak"
+        "HALALCHAIN_SOLUTION_ROOT": "${workspaceFolder}"
       }
     }
   }

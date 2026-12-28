@@ -15,6 +15,7 @@ public sealed class HalalVerification
     public string[] MissingEvidence { get; set; } = [];
     public bool RequiresHumanReview { get; set; }
     public DateTimeOffset VerifiedAt { get; set; } = DateTimeOffset.UtcNow;
+    public string ConcurrencyStamp { get; set; } = Guid.NewGuid().ToString("N");
     public List<VerificationEvidence> Evidences { get; set; } = [];
     public List<VerificationAudit> Audits { get; set; } = [];
 }

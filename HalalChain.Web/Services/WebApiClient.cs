@@ -107,26 +107,32 @@ public sealed class WebApiClient
 
     public async Task<VendorDto?> RegisterVendorAsync(RegisterVendorRequest request, CancellationToken ct = default)
     {
-        // No first-class endpoint on the shared client for vendor self-registration
-        // today. Forward to the platform's POST /api/v1/vendors via the raw
-        // contract call. If a dedicated method is added later, route through it.
-        throw new NotSupportedException(
-            "Vendor self-registration is not yet exposed by the shared client. " +
-            "Use the /vendor portal endpoints on the platform API directly.");
+        var result = await _api.RegisterVendorAsync(request, ct);
+        if (!result.IsSuccess)
+        {
+            _logger.LogWarning("RegisterVendorAsync failed: {Status} {Error}", result.Status, result.Error);
+        }
+        return result.Data;
     }
 
     public async Task<VendorDto?> UpdateVendorAsync(Guid id, UpdateVendorRequest request, CancellationToken ct = default)
     {
-        throw new NotSupportedException(
-            "Vendor updates are not yet exposed by the shared client.");
+        var result = await _api.UpdateVendorAsync(id, request, ct);
+        if (!result.IsSuccess)
+        {
+            _logger.LogWarning("UpdateVendorAsync failed: {Status} {Error}", result.Status, result.Error);
+        }
+        return result.Data;
     }
 
     public async Task<bool> DeleteVendorAsync(Guid id, CancellationToken ct = default)
     {
-        // No DELETE /vendors/{id} surface on the shared client today. Surface
-        // the limitation explicitly rather than fabricating success.
-        throw new NotSupportedException(
-            "Vendor deletion is not yet exposed by the shared client.");
+        var result = await _api.DeleteVendorAsync(id, ct);
+        if (!result.IsSuccess)
+        {
+            _logger.LogWarning("DeleteVendorAsync failed: {Status} {Error}", result.Status, result.Error);
+        }
+        return result.IsSuccess && result.Data;
     }
 
     // ── Orders / Cart ────────────────────────────────────────────────

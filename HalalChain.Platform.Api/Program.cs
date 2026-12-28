@@ -25,6 +25,7 @@ using HalalChain.Platform.Api.Modules.Indexer;
 using HalalChain.Platform.Api.Modules.Ipfs;
 using HalalChain.Platform.Api.Modules.Vendors;
 using HalalChain.Platform.Api.Persistence;
+using HalalChain.Platform.Api.Persistence.Interceptors;
 using HalalChain.Platform.Api.Infrastructure.Repositories;
 using HalalChain.Agents.DependencyInjection;
 using HalalChain.Application.Halal.Interfaces;
@@ -248,7 +249,12 @@ if (!string.IsNullOrWhiteSpace(pgConn))
 {
     builder.Services.AddDbContext<HalalChainDbContext>(o =>
     {
-        o.UseNpgsql(pgConn);
+        o.UseNpgsql(pgConn, npgsql =>
+        {
+            npgsql.EnableRetryOnFailure(5, TimeSpan.FromSeconds(10), null);
+            npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+        });
+        o.AddInterceptors(new AuditingSaveChangesInterceptor());
         o.ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning));
     });
 }
@@ -258,6 +264,7 @@ else
     builder.Services.AddDbContext<HalalChainDbContext>(o =>
     {
         o.UseSqlite(sqliteConn);
+        o.AddInterceptors(new AuditingSaveChangesInterceptor());
         // Suppress the "model changes each time" warning that fires on
         // HasData seed when static values compare non-equal across two
         // builds. Our seed values are compile-time constants; the

@@ -39,15 +39,15 @@
 
   <!--
     The .NET SDK defaults IntermediateOutputPath and BaseOutputPath to
-    Windows-style separators (e.g. "obj\Debug\net10.0") on every platform.
+    Windows-style separators (e.g. "obj\Debug\net11.0") on every platform.
     Most MSBuild tasks tolerate that, but dotnet-watch (Microsoft.DotNet.HotReload.Watch)
     reads IntermediateOutputPath via ProjectTools and combines it with the
     project directory using plain string concatenation. That yields a path such
-    as "/repo/HalalChain.Platform.Api/obj\Debug/net10.0/staticwebassets.development.json"
+    as "/repo/HalalChain.Platform.Api/obj\Debug/net11.0/staticwebassets.development.json"
     whose backslashes are treated as literal characters by open(2) on Linux,
     so the file is reported as not found:
 
-        dotnet watch Failed to read '.../obj\Debug/net10.0/staticwebassets.development.json'
+        dotnet watch Failed to read '.../obj\Debug/net11.0/staticwebassets.development.json'
 
     Normalize the output paths to forward separators (and make them absolute,
     rooted at the project directory) so watch, and any other path-sensitive
@@ -56,10 +56,28 @@
     "." or ".." segments.
   -->
   <PropertyGroup Condition="'$(IntermediateOutputPath)' != ''">
-    <_DotNetWatchNormalizeOutputPaths>true</_DotNetWatchNormalizeOutputPaths>
-    <BaseIntermediateOutputPath>$([MSBuild]::NormalizePath($(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)))</BaseIntermediateOutputPath>
+<BaseIntermediateOutputPath>$([MSBuild]::NormalizePath($(MSBuildProjectDirectory)/$(BaseIntermediateOutputPath)))</BaseIntermediateOutputPath>
     <IntermediateOutputPath>$([MSBuild]::NormalizePath($(MSBuildProjectDirectory)/$(IntermediateOutputPath)))</IntermediateOutputPath>
     <BaseOutputPath>$([MSBuild]::NormalizePath($(MSBuildProjectDirectory)/$(BaseOutputPath)))</BaseOutputPath>
     <OutputPath>$([MSBuild]::NormalizePath($(MSBuildProjectDirectory)/$(OutputPath)))</OutputPath>
   </PropertyGroup>
+  <!--
+    Single source of truth for brand assets: public/HalalChain.{ico,png,svg}.
+    Copy them into each UI project's wwwroot/brand/ on build so the assets are
+    served as static files without duplicating the binary in source control.
+  -->
+  <PropertyGroup>
+    <BrandAssetsSourceDir Condition=" '$(BrandAssetsSourceDir)' == '' ">$(RepoRoot)/public</BrandAssetsSourceDir>
+    <BrandAssetsTargetDir Condition=" '$(BrandAssetsTargetDir)' == '' ">$(MSBuildProjectDirectory)/wwwroot/brand</BrandAssetsTargetDir>
+  </PropertyGroup>
+
+  <Target Name="CopyBrandAssets" BeforeTargets="BeforeBuild" Condition="Exists('$(MSBuildProjectDirectory)/wwwroot') AND Exists('$(BrandAssetsSourceDir)/HalalChain.svg')">
+    <MakeDir Directories="$(BrandAssetsTargetDir)" />
+    <ItemGroup>
+      <_BrandAsset Include="$(BrandAssetsSourceDir)/HalalChain.ico" />
+      <_BrandAsset Include="$(BrandAssetsSourceDir)/HalalChain.png" />
+      <_BrandAsset Include="$(BrandAssetsSourceDir)/HalalChain.svg" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_BrandAsset)" DestinationFolder="$(BrandAssetsTargetDir)" SkipUnchangedFiles="true" />
+  </Target>
 </Project>

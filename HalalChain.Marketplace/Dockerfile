@@ -1,10 +1,10 @@
 # HalalChain Marketplace MVC service.
 
 # The .NET 10 SDK and ASP.NET runtime use *different* patch versions:
-# the SDK 10.0.200 ships with the ASP.NET runtime 10.0.11. Pin both
+# the SDK 11.0.101 ships with the ASP.NET runtime 11.0.1. Pin both
 # explicitly.
-ARG DOTNET_SDK_VERSION=10.0.200
-ARG DOTNET_RUNTIME_VERSION=10.0.11
+ARG DOTNET_SDK_VERSION=11.0.101
+ARG DOTNET_RUNTIME_VERSION=11.0.1
 FROM node:22-alpine AS styles
 # wwwroot/scss/ is the source of truth; wwwroot/css/ is generated and is not
 # tracked in git, so it has to be compiled here before publish.

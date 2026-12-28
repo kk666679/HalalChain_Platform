@@ -64,7 +64,7 @@ Policy Engine.
 | `api/auth` | `POST login`, `POST register` |
 | `api/ai` | `ChatController` — `POST chat` |
 | `api/commerce` | `CustomersController` — `GET customers` |
-| (absolute) | `AiController` — `POST /api/ai/health`, `/embeddings`, `/summarize`, `/classify`, `/ingredient-parse`, `/certificate-extract`, `/shopping/search`, `/shopping/recommend`, `/catalog/enrich`, `/vendor/copilot` |
+| (absolute) | `AiController` — `POST /api/v1/ai/health`, `/embeddings`, `/summarize`, `/classify`, `/ingredient-parse`, `/certificate-extract`, `/shopping/search`, `/shopping/recommend`, `/catalog/enrich`, `/vendor/copilot` |
 | `api/v1/catalog` | `CatalogController`, `ProductFilterController`, `TaxonomyController` |
 | `api/v1/search` | `GET semantic`, `POST embed-all`, `POST embed/{productId}`, `GET suggestions` |
 | `api/v1/commerce` | `CommerceController` — cart, checkout, orders |

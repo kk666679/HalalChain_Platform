@@ -14,39 +14,39 @@ public sealed class AiController(IAiInferenceProvider provider, HalalChainDbCont
 {
     // ── Infrastructure ────────────────────────────────────────────────────
 
-    [HttpPost("/api/ai/health")]
+    [HttpPost("/api/v1/ai/health")]
     [AllowAnonymous]
     public Task<AiGatewayHealthResponse> Health([FromBody] AiGatewayHealthRequest request, CancellationToken ct)
         => provider.HealthAsync(request, ct);
 
-    [HttpPost("/api/ai/embeddings")]
+    [HttpPost("/api/v1/ai/embeddings")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public Task<EmbeddingsResponse> Embeddings([FromBody] EmbeddingsRequest request, CancellationToken ct)
         => provider.EmbedAsync(request, ct);
 
-    [HttpPost("/api/ai/summarize")]
+    [HttpPost("/api/v1/ai/summarize")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public Task<SummarizeResponse> Summarize([FromBody] SummarizeRequest request, CancellationToken ct)
         => provider.SummarizeAsync(request, ct);
 
-    [HttpPost("/api/ai/classify")]
+    [HttpPost("/api/v1/ai/classify")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public Task<ClassifyResponse> Classify([FromBody] ClassifyRequest request, CancellationToken ct)
         => provider.ClassifyAsync(request, ct);
 
-    [HttpPost("/api/ai/ingredient-parse")]
+    [HttpPost("/api/v1/ai/ingredient-parse")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public Task<IngredientParseResponse> IngredientParse([FromBody] IngredientParseRequest request, CancellationToken ct)
         => provider.IngredientParseAsync(request, ct);
 
-    [HttpPost("/api/ai/certificate-extract")]
+    [HttpPost("/api/v1/ai/certificate-extract")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public Task<CertificateExtractResponse> CertificateExtract([FromBody] CertificateExtractRequest request, CancellationToken ct)
         => provider.CertificateExtractAsync(request, ct);
 
     // ── Shopping AI — catalog-grounded ──────────────────────────────────
 
-    [HttpPost("/api/ai/shopping/search")]
+    [HttpPost("/api/v1/ai/shopping/search")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public async Task<ActionResult<ShoppingSearchResponse>> ShoppingSearch(
         [FromBody] ShoppingSearchRequest request, CancellationToken ct)
@@ -73,7 +73,7 @@ public sealed class AiController(IAiInferenceProvider provider, HalalChainDbCont
         return Ok(new ShoppingSearchResponse(results, $"Found {results.Length} products."));
     }
 
-    [HttpPost("/api/ai/shopping/recommend")]
+    [HttpPost("/api/v1/ai/shopping/recommend")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public async Task<ActionResult<ShoppingRecommendResponse>> Recommend(
         [FromBody] ShoppingRecommendRequest request, CancellationToken ct)
@@ -101,7 +101,7 @@ public sealed class AiController(IAiInferenceProvider provider, HalalChainDbCont
 
     // ── Catalog AI ────────────────────────────────────────────────────────
 
-    [HttpPost("/api/ai/catalog/enrich")]
+    [HttpPost("/api/v1/ai/catalog/enrich")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public async Task<ActionResult<CatalogEnrichResponse>> Enrich(
         [FromBody] CatalogEnrichRequest request, CancellationToken ct)
@@ -127,7 +127,7 @@ public sealed class AiController(IAiInferenceProvider provider, HalalChainDbCont
 
     // ── Vendor Copilot ────────────────────────────────────────────────────
 
-    [HttpPost("/api/ai/vendor/copilot")]
+    [HttpPost("/api/v1/ai/vendor/copilot")]
     [Authorize(Policy = CatalogPolicies.VendorOnly)]
     public async Task<ActionResult<VendorCopilotResponse>> VendorCopilot(
         [FromBody] VendorCopilotRequest request, CancellationToken ct)
